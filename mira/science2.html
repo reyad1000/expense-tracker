@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Animal Kingdom">
+<meta name="theme-color" content="#fbf1dc">
+<title>Mira's Animal Kingdom</title>
+<meta name="claude:search" content="A Grade 1 science revision game about animals. The child decides which animals have a backbone, sorts animals into birds, mammals, amphibians, reptiles and fish, answers yes or no questions, names life processes and ways of moving, and learns about eggs, chicks, turtles, frogs and tadpoles, then takes a mixed big test. It has big picture tiles, read-aloud questions, stars, an Arabic word helper and a page for parents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;700&display=swap">
+<style>
+/* Animal Kingdom: warm savanna sand, leaf green for "go", sunny yellow for stars. */
+:root{
+  --bg:#fbf1dc; --kraft:#e6cf9c; --card:#fffdf8; --ink:#3a2c14; --muted:#857349;
+  --leaf:#2f9e5b; --leaf-d:#1f7a43; --tape:#ffcf40; --sky:#3d9be0; --berry:#e2557a; --plum:#8a5fd0;
+  --ok:#2f9e5b; --bad:#d9483b; --shadow:0 6px 0 rgba(59,47,30,.16);
+  --display:'Fredoka','Baloo Bhaijaan 2','Comic Sans MS','Segoe UI Rounded',system-ui,sans-serif;
+  --body:'Nunito','Baloo Bhaijaan 2','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;
+  background-image:repeating-linear-gradient(90deg,rgba(59,47,30,.035) 0 2px,transparent 2px 9px)}
+button{font-family:inherit;font-weight:800;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:880px;margin:0 auto;padding:10px 16px 48px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.45rem;font-weight:700;color:var(--leaf-d)}
+.brand .ape{font-size:2rem;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);font-size:.95rem;min-height:44px}
+.chip.on{background:var(--tape)}
+.bank{background:var(--tape);border-radius:999px;padding:9px 14px;font-family:var(--display);font-size:1.1rem;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+
+.hero{background:var(--card);border-radius:26px;padding:18px 22px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;border:3px dashed var(--kraft)}
+.hero::before,.hero::after{content:"";position:absolute;top:-12px;width:86px;height:24px;background:var(--tape);opacity:.9;transform:rotate(-4deg)}
+.hero::before{left:24px}.hero::after{right:24px;transform:rotate(5deg)}
+.hero h1{font-size:clamp(1.5rem,4.4vw,2.2rem)}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:1.05rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.isle{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);text-align:start;display:flex;flex-direction:column;gap:6px;border-top:10px solid var(--c);transition:transform .12s}
+.isle:active{transform:translateY(4px)}
+.isle .big{font-size:2.6rem;line-height:1}
+.isle h3{font-size:1.3rem}
+.isle small{color:var(--muted);font-size:.95rem}
+.isle .st{font-size:1.3rem;letter-spacing:2px;margin-top:4px}
+.isle.test{grid-column:1/-1;background:var(--leaf);color:#fff;border-top-color:var(--tape);flex-direction:row;align-items:center;gap:16px}
+.isle.test small{color:#e6f7ec}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.link{background:var(--card);border-radius:999px;padding:12px 18px;box-shadow:var(--shadow)}
+
+.stage{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px}
+.bar{flex:1;height:16px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:999px;transition:width .3s}
+.count{font-family:var(--display);font-variant-numeric:tabular-nums}
+.ask{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-size:clamp(1.25rem,3.8vw,1.7rem);text-align:center;margin:4px 0 12px}
+.say{background:var(--tape);border-radius:50%;width:52px;height:52px;font-size:1.5rem;flex:none;box-shadow:var(--shadow)}
+.show{background:var(--bg);border-radius:22px;padding:18px;text-align:center;margin-bottom:16px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pic{font-size:clamp(3rem,11vw,4.6rem);line-height:1.1}
+.word{font-family:var(--display);font-size:clamp(2rem,7.5vw,3.2rem);font-weight:700;letter-spacing:1px}
+.word mark{background:var(--tape);border-radius:8px;padding:0 4px;color:inherit}
+.sent{font-family:var(--display);font-size:clamp(1.4rem,5vw,2.2rem)}
+.sent b{color:var(--berry);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.gap{display:inline-block;min-width:2.2em;border-bottom:5px solid var(--ink);margin:0 .15em;color:var(--leaf-d)}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:520px){.opts.three{grid-template-columns:1fr}}
+.opt{background:#fff;border:4px solid var(--kraft);border-radius:22px;padding:14px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:var(--shadow);font-family:var(--display);font-size:clamp(1.5rem,5vw,2.2rem);transition:transform .1s}
+.opt:active{transform:translateY(4px)}
+.opt .e{font-size:clamp(1.8rem,6.5vw,2.8rem);line-height:1.15;word-break:break-all}
+.opt small{font-family:var(--body);font-size:1rem;color:var(--muted)}
+.opt.txt{font-size:clamp(1.15rem,3.8vw,1.5rem);text-align:center}
+.opt.good{border-color:var(--ok);background:#e3f6ea;animation:pop .35s}
+.opt.wrong{border-color:var(--bad);background:#fde7e4;animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.why{margin-top:16px;border-radius:20px;padding:14px 16px;font-size:1.15rem;display:none;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.why.show{display:flex}
+.why.ok{background:#e3f6ea}.why.no{background:#fde7e4}
+.why p{margin:0;flex:1;min-width:200px}
+.go{background:var(--leaf);color:#fff;border-radius:999px;padding:14px 26px;font-size:1.2rem;box-shadow:0 6px 0 var(--leaf-d);min-height:52px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--leaf-d)}
+
+.learn h2{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:8px}
+.rule{background:var(--bg);border-radius:20px;padding:14px 18px;margin:10px 0;font-size:1.2rem;border-inline-start:8px solid var(--c,var(--leaf))}
+.rule b{font-family:var(--display);font-size:1.3rem}
+.ex{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ex span{background:#fff;border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:1.15rem}
+.center{text-align:center;margin-top:16px}
+.end{text-align:center}
+.end .big{font-size:4rem}
+.end .stars{font-size:3rem;letter-spacing:6px;margin:8px 0}
+.end p{font-size:1.2rem;color:var(--muted)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ghost{background:var(--bg);border-radius:999px;padding:14px 22px;font-size:1.1rem;min-height:52px}
+
+.par h2{margin:18px 0 8px;font-size:1.3rem}
+.par table{width:100%;border-collapse:collapse;font-size:1rem}
+.par th,.par td{text-align:start;padding:8px 10px;border-bottom:2px solid var(--bg);vertical-align:top}
+.par td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.par ul{margin:6px 0;padding-inline-start:22px;line-height:1.55}
+.tablewrap{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;transition:transform .25s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+[dir=rtl] .ask,[dir=rtl] .hero,[dir=rtl] .learn{font-family:'Baloo Bhaijaan 2',var(--display)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.pagetag{display:inline-block;background:var(--bg);border-radius:999px;padding:4px 12px;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.arline{font-family:'Baloo Bhaijaan 2',var(--body);font-size:1.25rem;color:var(--muted);margin-top:4px}
+.ex span{font-size:1.3rem}
+table.diff{width:100%;border-collapse:collapse;font-size:1.05rem;text-align:center;margin:8px 0}
+table.diff th,table.diff td{padding:8px 6px;border-bottom:2px solid var(--bg)}
+table.diff td:first-child,table.diff th:first-child{text-align:start;font-family:var(--display)}
+.opts.five{grid-template-columns:repeat(5,1fr);gap:8px}
+.opts.five .opt{min-height:88px;padding:10px 4px}
+.opts.five .opt small{font-size:.95rem;color:var(--ink)}
+@media (max-width:620px){.opts.five{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="ape">🦁</span><span id="brand">Mira's Animal Kingdom</span></div>
+    <div class="tools">
+      <span class="bank" id="bank">⭐ 0</span>
+      <button class="chip" id="bVoice">🔊 Voice</button>
+      <button class="chip" id="bLang">عربي</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<canvas id="confetti"></canvas>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('mira_animals_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('mira_animals_'+k,JSON.stringify(v));}catch(e){}}
+};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- language ---------- */
+let lang=store.get('lang','en');
+const L=(en,ar)=>lang==='ar'?ar:en;
+
+/* ---------- sound + voice ---------- */
+let actx;
+function tone(f,d,type='sine',vol=.14,when=0){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const sfx={ok(){tone(660,.12);tone(880,.16,'sine',.14,.1);},bad(){tone(220,.25,'square',.06);},tap(){tone(520,.06,'triangle',.08);},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.14,i*.12));}};
+let voiceOn=store.get('voice',true),chosen=null;
+function pickVoice(){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  const en=vs.filter(v=>/^en/i.test(v.lang));
+  const prefer=['Samantha','Karen','Moira','Google UK English Female','Google US English','Microsoft Libby','Microsoft Sonia','Microsoft Aria','Microsoft Zira'];
+  chosen=en.find(v=>prefer.some(p=>v.name.includes(p)))||en.find(v=>/female/i.test(v.name))||en[0]||null;
+}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,force){
+  if(!window.speechSynthesis||(!voiceOn&&!force))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(chosen)u.voice=chosen;u.lang=(chosen&&chosen.lang)||'en-GB';u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u);}catch(e){}
+}
+function confetti(){
+  const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#2f9e5b','#ffcf40','#3d9be0','#e2557a','#8a5fd0','#d9bf94'];
+  const ps=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:6+Math.random()*7,c:cols[Math.random()*cols.length|0],v:2+Math.random()*3,a:Math.random()*6.28,s:Math.random()*.2-.1}));
+  let t=0;const id=setInterval(()=>{x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*1.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore();});if(++t>150){clearInterval(id);x.clearRect(0,0,c.width,c.height);}},16);
+}
+
+/* ---------- content: Science Topic 3 "Animals", the workbook pages on the school revision sheet (46 to 66) ---------- */
+/* Facts follow the Pearson International Primary Science Year 1 textbook, pages 46 to 67 (same lessons as the workbook). */
+const G={
+ bird:{n:'Bird',e:'🐦',ar:'طيور'}, mammal:{n:'Mammal',e:'🐄',ar:'ثدييات'}, amphibian:{n:'Amphibian',e:'🐸',ar:'برمائيات'},
+ reptile:{n:'Reptile',e:'🐍',ar:'زواحف'}, fish:{n:'Fish',e:'🐟',ar:'أسماك'}
+};
+const GK=Object.keys(G);
+const ANIMALS=[
+ ['duck','🦆','bird'],['owl','🦉','bird'],['penguin','🐧','bird'],['parrot','🦜','bird'],['hen','🐔','bird'],['eagle','🦅','bird'],
+ ['cat','🐱','mammal'],['dog','🐶','mammal'],['elephant','🐘','mammal'],['lion','🦁','mammal'],['cow','🐄','mammal'],['monkey','🐒','mammal'],['zebra','🦓','mammal'],['rabbit','🐰','mammal'],
+ ['frog','🐸','amphibian'],
+ ['snake','🐍','reptile'],['turtle','🐢','reptile'],['crocodile','🐊','reptile'],['lizard','🦎','reptile'],
+ ['fish','🐟','fish'],['goldfish','🐠','fish'],['shark','🦈','fish'],
+];
+const NOBONE=[['snail','🐌'],['butterfly','🦋'],['spider','🕷️'],['bee','🐝'],['crab','🦀'],['octopus','🐙'],['ladybird','🐞'],['ant','🐜']];
+const FEATURES=[
+ ['I have feathers and wings.','bird','Birds have feathers and wings. Birds lay eggs.'],
+ ['I have fur or hair.','mammal','Mammals have fur or hair.'],
+ ['I feed my babies with milk.','mammal','Mammals have milk to feed their babies.'],
+ ['I have thin, moist skin.','amphibian','Amphibians have thin, moist skin.'],
+ ['I live on land but I go to water to lay my eggs.','amphibian','Amphibians live on land but go to water to lay eggs.'],
+ ['I have dry skin with scales.','reptile','Reptiles have dry skin with scales. They lay eggs on land.'],
+ ['I have scales, fins and a tail. I live in water.','fish','Fish have scales and live in water. Fins and a tail help them swim.'],
+];
+/* page 52 table: which groups say YES to each question */
+const TABLE=[
+ ['lay eggs on land',['bird','reptile'],'Birds and reptiles lay eggs on land.'],
+ ['have feathers',['bird'],'Only birds have feathers.'],
+ ['have thin, moist skin',['amphibian'],'Only amphibians have thin, moist skin.'],
+ ['make milk for its babies',['mammal'],'Only mammals make milk for their babies.'],
+];
+const FACTS46=[
+ ['Animals that have a backbone are called ...',['vertebrates','plants','robots'],'Animals with a backbone are called vertebrates.','🦴','الحيوانات التي لها عمود فقري تسمى فقاريات'],
+ ['Where is your backbone?',['in my back','in my arm','in my foot'],'Your backbone is in your back. You can feel the bumps under your skin.','🧒','أين عمودك الفقري؟'],
+ ['Another name for the backbone is the ...',['spine','knee','elbow'],'The backbone is also called the spine.','🦴','اسم آخر للعمود الفقري'],
+ ['Scientists sort living things into different ...',['groups','boxes','colours'],'Scientists sort living things into groups, like animals and plants.','🔬','العلماء يصنفون الكائنات الحية إلى مجموعات'],
+ ['Which one is a plant?',[['🌻','sunflower'],['🐱','cat'],['🐟','fish']],'A sunflower is a plant. A cat and a fish are animals.','','أيها نبات؟'],
+ ['Which one is an animal?',[['🐢','turtle'],['🌳','tree'],['🌵','cactus']],'A turtle is an animal. A tree and a cactus are plants.','','أيها حيوان؟'],
+ ['Are humans vertebrates?',[['✅','Yes, we have a backbone'],['❌','No']],'Yes! Humans are vertebrates because we have a backbone.','🧒','هل الإنسان من الفقاريات؟'],
+ ['All vertebrates have a ...',['backbone','beak','shell'],'All vertebrates have a backbone.','🦴','كل الفقاريات لها عمود فقري'],
+];
+const PROCESS=[
+ ['A zebra is running.','🦓💨','Movement'],['A fish is swimming.','🐟🌊','Movement'],
+ ['A panda is eating bamboo.','🐼🎋','Nutrition'],['A rabbit is eating grass.','🐰🌿','Nutrition'],
+ ['A kitten is getting bigger.','🐱➡️🐈','Growth'],['A lion cub is getting bigger.','🐾➡️🦁','Growth'],
+ ['A duck has baby ducklings.','🦆🐥🐥','Making more living things'],['A hen lays eggs and chicks hatch.','🐔🥚🐣','Making more living things'],
+];
+const PROC_NAMES=['Movement','Nutrition','Growth','Making more living things'];
+const PROC_AR={Movement:'الحركة',Nutrition:'التغذية',Growth:'النمو','Making more living things':'التكاثر'};
+const MOVES=[
+ ['zebra','🦓','running',['flying','swimming']],['elephant','🐘','walking',['flying','climbing']],['monkey','🐒','climbing',['swimming','flying']],
+ ['kangaroo','🦘','jumping',['flying','swimming']],['fish','🐟','swimming',['walking','flying']],['eagle','🦅','flying',['swimming','climbing']],
+];
+const GROW=[
+ ['When animals grow, they get ...',['bigger','smaller','colder'],'When animals grow they increase in size. They get bigger.','🐱➡️🐈'],
+ ['Which kitten is the youngest?',['the smallest one','the biggest one'],'The smallest kitten is the youngest.','🐱'],
+ ['A kitten grows into a ...',[['🐈','cat'],['🐕','dog'],['🦆','duck']],'A kitten grows into a cat.','🐱'],
+ ['A lion cub grows into a ...',[['🦁','lion'],['🐘','elephant'],['🐸','frog']],'A lion cub grows into a lion.','🐾'],
+ ['Is growing a life process?',[['✅','Yes'],['❌','No']],'Yes! Growing is a life process. All living things grow.','🌱'],
+ ['Where do birds lay their eggs?',['in a nest','in a shoe','in the sea'],'Birds lay their eggs in a nest. The nest keeps the eggs safe.','🥚🥚🥚'],
+ ['What hatches from a bird\'s egg?',[['🐣','a baby bird (chick)'],['🐱','a kitten'],['🐟','a fish']],'Baby birds hatch from the eggs. They are called chicks.','🥚'],
+ ['Birds lay ...',[['🥚','eggs'],['🥛','milk'],['🍎','apples']],'Birds lay eggs.','🐦'],
+ ['A bird\'s egg has a hard ...',['shell','hat','tail'],'Birds\' eggs have hard shells.','🥚'],
+ ['The baby bird cracks the shell with its ...',['beak','tail','wing'],'The baby bird cracks the shell with its beak when it is ready to hatch.','🐣'],
+ ['Baby ducks are called ...',['ducklings','kittens','tadpoles'],'Baby ducks are called ducklings.','🦆🐥'],
+ ['Do all birds lay eggs of the same size?',[['❌','No, different sizes'],['✅','Yes, all the same']],'Different types of bird lay eggs of a different size.','🥚'],
+];
+const REPAMP=[
+ ['A turtle is a ...',[['🐍','reptile'],['🐦','bird'],['🐄','mammal']],'A turtle is a reptile. It has dry skin with scales.','🐢'],
+ ['A crocodile is a ...',[['🐍','reptile'],['🐟','fish'],['🐸','amphibian']],'A crocodile is a reptile.','🐊'],
+ ['Where do turtles lay their eggs?',['in the sand on a beach','in a tree','in the sea'],'Turtles swim in the sea, but they come to a beach to lay their eggs in the sand.','🐢🥚'],
+ ['Most reptiles lay their eggs ...',['on land','in water'],'Most reptiles lay their eggs on land.','🥚'],
+ ['A baby crocodile looks like ...',['a tiny adult crocodile','a tadpole','a chick'],'A baby crocodile looks like a tiny adult crocodile.','🐊'],
+ ['What comes out of a crocodile egg?',[['🐊','a baby crocodile'],['🐥','a chick'],['🐸','a frog']],'A baby crocodile hatches from the egg. Then it grows into an adult.','🥚'],
+ ['A frog is an ...',[['🐸','amphibian'],['🐍','reptile'],['🐦','bird']],'A frog is an amphibian.','🐸'],
+ ['Where do frogs lay their eggs?',['in water','in the sand','in a nest in a tree'],'Amphibians lay their eggs in water.','🐸🥚'],
+ ['Frog eggs are covered in ...',['jelly','sand','feathers'],'Frogs cover their eggs in jelly. The jelly stops the eggs from drying.','🫧'],
+ ['What grows inside a frog\'s egg?',['a tadpole','a chick','a kitten'],'A tiny tadpole starts to grow inside each egg.','🥚'],
+ ['A tadpole changes into a ...',[['🐸','frog'],['🐟','fish'],['🐍','snake']],'Tadpoles change into adult frogs.','〰️'],
+ ['Where do tadpoles live?',['in water','in a tree','in the sand'],'Tadpoles swim in water.','💧'],
+ ['Egg, baby, adult, then eggs again. This drawing is called a life ...',['cycle','circle of friends','box'],'Scientists call this drawing a life cycle.','🔄'],
+];
+
+/* ---------- question builders ---------- */
+function mc(page,q,opts,why,pic,ar){
+  const o=shuffle(opts.map((x,i)=>({x,i})));
+  const lab=x=>Array.isArray(x)?x[1]:x;
+  return {type:'mc',page,ask:'Tap the answer',html:(pic?`<div class="pic">${pic}</div>`:'')+`<div class="sent">${esc(q)}</div>`,say:q,ar:ar||'',
+    opts:o.map(({x})=>Array.isArray(x)?{e:x[0],t:x[1]}:{t:x}),cls:opts.length===3?'three':'',answer:o.findIndex(z=>z.i===0),why,key:`${page}: ${q} → ${lab(opts[0])}`};
+}
+function yn(page,q,yes,why,pic,ar){
+  return {type:'yn',page,ask:'Yes or no?',html:(pic?`<div class="pic">${pic}</div>`:'')+`<div class="sent">${esc(q)}</div>`,say:q,ar:ar||'',
+    opts:[{e:'✅',t:'Yes'},{e:'❌',t:'No'}],answer:yes?0:1,why,key:`${page}: ${q} → ${yes?'Yes':'No'}`};
+}
+const groupOpts=()=>GK.map(k=>({e:G[k].e,t:G[k].n}));
+function qGroup(a){ // animal → group
+  return {type:'grp',page:'Page 48',ask:'Which group?',html:`<div class="pic">${a[1]}</div><div class="word">${a[0]}</div>`,say:`${a[0]}. Which group?`,ar:'',
+    opts:groupOpts(),answer:GK.indexOf(a[2]),why:`${/^[aeiou]/.test(a[0])?'An':'A'} ${a[0]} is ${a[2]==='amphibian'?'an':'a'} ${a[2]}.`,key:`Page 48: ${a[0]} → ${G[a[2]].n}`};
+}
+function qFeature(f){
+  return {type:'grp',page:'Page 48',ask:'Who am I?',html:`<div class="sent">${esc(f[0])}</div>`,say:f[0]+' Who am I?',ar:'',
+    opts:groupOpts(),answer:GK.indexOf(f[1]),why:f[2],key:`Page 48: ${f[0]} → ${G[f[1]].n}`};
+}
+function qBone(){
+  const yes=Math.random()<.55, a=yes?draw('bv',ANIMALS):draw('bn',NOBONE);
+  const an=/^[aeiou]/.test(a[0])?'an':'a', An=an==='an'?'An':'A';
+  return yn('Pages 46-47',`Does ${an} ${a[0]} have a backbone?`,yes,yes?`Yes! ${An} ${a[0]} has a backbone. It is a vertebrate.`:`No. ${An} ${a[0]} has no backbone. It is not a vertebrate.`,a[1],'هل له عمود فقري؟');
+}
+function qTable(yes){
+  const row=draw('tb',TABLE), k=yes?shuffle(row[1])[0]:shuffle(GK.filter(g=>!row[1].includes(g)))[0];
+  const an=k==='amphibian'?'an':'a';
+  return yn('Page 52',`Does ${an} ${k} ${row[0]}?`,yes,(yes?'Yes! ':'No. ')+row[2],G[k].e,G[k].ar);
+}
+function qProc(p){
+  const o=shuffle(PROC_NAMES);
+  return {type:'mc',page:'Page 54',ask:'Which life process is it?',html:`<div class="pic">${p[1]}</div><div class="sent">${esc(p[0])}</div>`,say:p[0]+' Which life process is it?',ar:'',
+    opts:o.map(t=>({t})),answer:o.indexOf(p[2]),why:`${p[0]} This is ${p[2].toLowerCase()}.`,key:`Page 54: ${p[0]} → ${p[2]}`};
+}
+const qMove=m=>mc('Page 56',`How is the ${m[0]} moving?`,[m[2],...m[3]],`The ${m[0]} is ${m[2]}. Movement is a life process.`,m[1],'كيف يتحرك؟');
+const bag={};
+function draw(name,list){ if(!bag[name]||!bag[name].length) bag[name]=shuffle(list); return bag[name].pop(); }
+const fact=(page,name,list)=>{const f=draw(name,list);return mc(page,f[0],f[1],f[2],f[3],f[4]);};
+const pageOf=f=>/turtle|crocodile|reptile/i.test(f[0]+f[2])?'Pages 64-65':/life \.\.\./.test(f[0])?'Pages 64-65':'Page 66';
+const growPage=f=>/kitten|cub|grow/i.test(f[0])?'Page 58':/duck|hard|beak/i.test(f[0])?'Page 62':'Page 60';
+const pickGroupAnimals=()=>{const by=k=>shuffle(ANIMALS.filter(a=>a[2]===k));return shuffle([...by('bird').slice(0,2),...by('mammal').slice(0,2),...by('amphibian'),...by('reptile').slice(0,2),...by('fish').slice(0,1)]);};
+
+/* ---------- boxes ---------- */
+const gloss=list=>lang==='ar'?`<div class="rule" dir="rtl" style="--c:var(--muted)">${list.map(([en,ar])=>`<bdi>${en}</bdi> = ${ar}`).join(' · ')}</div>`:'';
+const ISLES=[
+ {id:'bone',icon:'🦴',c:'var(--sky)',name:'What Is a Vertebrate?',nameAr:'ما هي الفقاريات؟',sub:'Pages 46 and 47',
+  build:()=>[...Array.from({length:4},()=>fact('Pages 46-47','f46',FACTS46)),...Array.from({length:6},qBone)],
+  learn:()=>`<h2>🦴 What is a vertebrate?</h2>
+   <div class="rule" style="--c:var(--sky)">Scientists sort living things into <b>groups</b>: 🐱 animals and 🌻 plants.</div>
+   <div class="rule" style="--c:var(--sky)">Feel down your back. The bumps are your <b>backbone</b>. It is also called the <b>spine</b>.</div>
+   <div class="rule" style="--c:var(--leaf)">Animals with a backbone are called <b>vertebrates</b>. Humans are vertebrates.
+     <div class="ex"><span>🐱 cat ✅</span><span>🐦 bird ✅</span><span>🐟 fish ✅</span><span>🐸 frog ✅</span><span>🐍 snake ✅</span></div></div>
+   <div class="rule" style="--c:var(--bad)">Some animals have <b>no backbone</b>.<div class="ex"><span>🐌 snail</span><span>🦋 butterfly</span><span>🕷️ spider</span><span>🦀 crab</span></div></div>
+   ${gloss([['vertebrates','فقاريات'],['backbone / spine','العمود الفقري'],['groups','مجموعات']])}`,
+  read:'Scientists sort living things into groups. Feel down your back. The bumps are your backbone. It is also called the spine. Animals with a backbone are called vertebrates. Humans are vertebrates.'},
+ {id:'grp',icon:'🐾',c:'var(--berry)',name:'Vertebrate Groups',nameAr:'مجموعات الفقاريات',sub:'Page 48 and the notebook worksheets',
+  build:()=>shuffle([...pickGroupAnimals().slice(0,7),...shuffle(FEATURES).slice(0,4).map(f=>({f}))]).map(x=>x.f?qFeature(x.f):qGroup(x)),
+  learn:()=>`<h2>🐾 The five vertebrate groups</h2>
+   <div class="rule" style="--c:var(--sky)">🐦 <b>Birds</b> have feathers and wings. Birds lay eggs.<div class="ex"><span>🦆</span><span>🦉</span><span>🐧</span><span>🐔</span></div></div>
+   <div class="rule" style="--c:var(--berry)">🐄 <b>Mammals</b> have fur or hair. They have milk to feed their babies.<div class="ex"><span>🐱</span><span>🐘</span><span>🦁</span><span>🐒</span></div></div>
+   <div class="rule" style="--c:var(--leaf)">🐸 <b>Amphibians</b> have thin, moist skin. They live on land but go to water to lay eggs.<div class="ex"><span>🐸 frog</span></div></div>
+   <div class="rule" style="--c:var(--tape)">🐍 <b>Reptiles</b> have dry skin with scales. They lay eggs on land.<div class="ex"><span>🐍</span><span>🐢</span><span>🐊</span><span>🦎</span></div></div>
+   <div class="rule" style="--c:var(--plum)">🐟 <b>Fish</b> have scales and live in water. Fins and a tail help them swim.<div class="ex"><span>🐟</span><span>🐠</span><span>🦈</span></div></div>
+   ${gloss([['birds','طيور'],['mammals','ثدييات'],['amphibians','برمائيات'],['reptiles','زواحف'],['fish','أسماك'],['feathers','ريش'],['fur','فرو'],['scales','حراشف'],['moist skin','جلد رطب']])}`,
+  read:'All vertebrates have a backbone. Birds have feathers and wings. Mammals have fur or hair, and milk to feed their babies. Amphibians have thin, moist skin. Reptiles have dry skin with scales. Fish have scales and live in water.'},
+ {id:'tab',icon:'✅',c:'var(--leaf)',name:'Yes or No?',nameAr:'نعم أم لا؟',sub:'Page 52 · the differences table',
+  build:()=>shuffle([qTable(true),qTable(true),qTable(true),qTable(true),qTable(false),qTable(false),qTable(false),qTable(false)]),
+  learn:()=>`<h2>✅ Differences between the groups</h2>
+   <div class="tablewrap"><table class="diff"><tr><th>Does it ...</th>${GK.map(k=>`<th>${G[k].e}<br>${G[k].n.toLowerCase()}</th>`).join('')}</tr>
+   ${TABLE.map(r=>`<tr><td>${r[0]}?</td>${GK.map(k=>`<td>${r[1].includes(k)?'✅':'❌'}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="rule">Only <b>birds</b> have feathers. Only <b>mammals</b> make milk. Only <b>amphibians</b> have thin, moist skin. <b>Birds</b> and <b>reptiles</b> lay eggs on land.</div>`,
+  read:'Only birds have feathers. Only mammals make milk for their babies. Only amphibians have thin, moist skin. Birds and reptiles lay eggs on land.'},
+ {id:'life',icon:'🏃',c:'var(--tape)',name:'Life Processes and Moving',nameAr:'العمليات الحيوية والحركة',sub:'Pages 54 and 56',
+  build:()=>shuffle([...shuffle(PROCESS).slice(0,5).map(qProc),...shuffle(MOVES).slice(0,5).map(qMove)]),
+  learn:()=>`<h2>🏃 Life processes</h2>
+   <div class="rule" style="--c:var(--tape)">All living things can do these things. They are called <b>life processes</b>.</div>
+   <div class="rule" style="--c:var(--sky)">🦓💨 <b>Movement</b>: animals run, walk, climb, jump, swim and fly.</div>
+   <div class="rule" style="--c:var(--berry)">🐼🎋 <b>Nutrition</b>: animals eat food.</div>
+   <div class="rule" style="--c:var(--leaf)">🐱➡️🐈 <b>Growth</b>: animals get bigger.</div>
+   <div class="rule" style="--c:var(--plum)">🦆🐥 <b>Making more living things</b>: animals have babies.</div>
+   <div class="ex"><span>🦓 running</span><span>🐘 walking</span><span>🐒 climbing</span><span>🦘 jumping</span><span>🐟 swimming</span><span>🦅 flying</span></div>
+   ${gloss([['movement','الحركة'],['nutrition','التغذية'],['growth','النمو'],['making more living things','التكاثر']])}`,
+  read:'All living things do life processes. Movement: animals run, walk, climb, jump, swim and fly. Nutrition: animals eat food. Growth: animals get bigger. Making more living things: animals have babies.'},
+ {id:'grow',icon:'🥚',c:'var(--plum)',name:'Growing and Eggs',nameAr:'النمو والبيض',sub:'Pages 58, 60 and 62',
+  build:()=>Array.from({length:10},()=>{const f=draw('grow',GROW);return mc(growPage(f),f[0],f[1],f[2],f[3]);}),
+  learn:()=>`<h2>🥚 Animals grow. Birds and eggs.</h2>
+   <div class="rule" style="--c:var(--leaf)">When animals <b>grow</b> they get <b>bigger</b>. The smallest kitten is the youngest. 🐱➡️🐈</div>
+   <div class="rule" style="--c:var(--plum)">Birds lay <b>eggs</b> in a <b>nest</b>. Baby birds (<b>chicks</b>) <b>hatch</b> from the eggs. 🥚➡️🐣</div>
+   <div class="rule" style="--c:var(--sky)">Birds' eggs have a hard <b>shell</b>. The baby bird cracks the shell with its <b>beak</b>.</div>
+   <div class="rule" style="--c:var(--tape)">Baby ducks are called <b>ducklings</b>. 🦆🐥</div>
+   ${gloss([['grow','ينمو'],['nest','عش'],['hatch','يفقس'],['shell','قشرة'],['beak','منقار'],['ducklings','صغار البط']])}`,
+  read:'When animals grow they get bigger. Birds lay eggs in a nest. Baby birds hatch from the eggs. The eggs have a hard shell. The baby bird cracks the shell with its beak. Baby ducks are called ducklings.'},
+ {id:'rep',icon:'🐢',c:'var(--bad)',name:'Reptiles and Amphibians',nameAr:'الزواحف والبرمائيات',sub:'Pages 65 and 66',
+  build:()=>Array.from({length:10},()=>{const f=draw('rep',REPAMP);return mc(pageOf(f),f[0],f[1],f[2],f[3]);}),
+  learn:()=>`<h2>🐢 Reptiles and 🐸 amphibians</h2>
+   <div class="rule" style="--c:var(--tape)">Turtles and crocodiles are <b>reptiles</b>. Reptiles lay eggs on <b>land</b>. Turtles lay eggs in the <b>sand</b> on a beach.</div>
+   <div class="rule" style="--c:var(--tape)">Crocodile <b>life cycle</b>: 🥚 eggs ➡️ hatching ➡️ 🐊 baby crocodile ➡️ adult.</div>
+   <div class="rule" style="--c:var(--leaf)">Frogs are <b>amphibians</b>. They lay eggs in <b>water</b>. The eggs are covered in <b>jelly</b>.</div>
+   <div class="rule" style="--c:var(--leaf)">Frog life cycle: 🥚 eggs in jelly ➡️ <b>tadpole</b> ➡️ 🐸 frog.</div>
+   ${gloss([['life cycle','دورة الحياة'],['sand','رمل'],['jelly','هلام'],['tadpole','شرغوف (أبو ذنيبة)']])}`,
+  read:'Turtles and crocodiles are reptiles. Reptiles lay eggs on land. Turtles lay eggs in the sand on a beach. Frogs are amphibians. They lay eggs in water. The eggs are covered in jelly. A tadpole grows inside the egg. The tadpole changes into a frog.'},
+];
+const TEST={id:'test',build(){
+  const an=pickGroupAnimals();
+  return shuffle([fact('Pages 46-47','f46',FACTS46),qBone(),qBone(),qGroup(an[0]),qGroup(an[1]),qFeature(shuffle(FEATURES)[0]),qTable(true),qTable(false),
+    qProc(shuffle(PROCESS)[0]),qProc(shuffle(PROCESS)[0]),qMove(shuffle(MOVES)[0]),
+    ...Array.from({length:3},()=>{const f=draw('grow',GROW);return mc(growPage(f),f[0],f[1],f[2],f[3]);}),
+    ...Array.from({length:2},()=>{const f=draw('rep',REPAMP);return mc(pageOf(f),f[0],f[1],f[2],f[3]);})]);
+}};
+const stars=store.get('stars',{}), misses=store.get('misses',{});
+const starsFor=(sc,n)=>sc>=n-1?3:sc>=Math.ceil(n*.6)?2:sc>0?1:0;
+const starHTML=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>Object.values(stars).reduce((a,b)=>a+b,0);
+
+/* ---------- screens ---------- */
+function chrome(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('#brand').textContent=L("Mira's Animal Kingdom",'مملكة الحيوانات');
+  $('#bank').textContent='⭐ '+total();
+  $('#bVoice').textContent=(voiceOn?'🔊 ':'🔇 ')+L('Voice','الصوت'); $('#bVoice').classList.toggle('on',voiceOn);
+  $('#bLang').textContent=lang==='ar'?'English':'عربي';
+}
+function home(){
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  chrome();
+  $('#view').innerHTML=`
+   <section class="hero"><h1>${L('Hello Mira! Let us get ready for the Science exam.','مرحباً ميرا! هيا نستعد لامتحان العلوم')}</h1>
+     <p>${L('Play every box, collect 3 stars, then try the Big Test.','العبي كل الصناديق واجمعي 3 نجوم ثم جرّبي الامتحان الكبير')}</p></section>
+   <section class="grid">
+     ${ISLES.map(i=>`<button class="isle" style="--c:${i.c}" data-id="${i.id}"><span class="big">${i.icon}</span><h3><bdi>${L(i.name,i.nameAr)}</bdi></h3><small><bdi>${i.sub}</bdi></small><span class="st">${starHTML(stars[i.id]||0)}</span></button>`).join('')}
+     <button class="isle test" data-id="test"><span class="big">🏆</span><span><h3>${L('Big Test','الامتحان الكبير')}</h3><small>${L('16 mixed questions from all the pages','16 سؤالاً من كل الصفحات')}</small><span class="st" style="display:block">${starHTML(stars.test||0)}</span></span></button>
+   </section>
+   <div class="foot"><button class="link" id="bPar">👨‍👩‍👧 ${L('For Mum & Dad','لماما وبابا')}</button></div>`;
+  document.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{sfx.tap(); b.dataset.id==='test'?start(TEST):learn(ISLES.find(i=>i.id===b.dataset.id));});
+  $('#bPar').onclick=parents;
+}
+function learn(isle){
+  chrome();
+  $('#view').innerHTML=`<section class="stage learn"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button></div>
+    <div class="ltr">${isle.learn()}</div>
+    <div class="row"><button class="ghost" id="bRead">🔊 ${L('Read it to me','اقرئي لي')}</button><button class="go" id="bGo">${L('Play','هيا نلعب')} ▶</button></div></section>`;
+  $('#bBack').onclick=home; $('#bRead').onclick=()=>speak(isle.read,true); $('#bGo').onclick=()=>{sfx.tap();start(isle);};
+  document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();SND[b.dataset.s]();});
+  speak(isle.read);
+}
+let run=null;
+function start(isle){ run={isle,qs:isle.build(),i:0,score:0,done:false,slip:false}; show(); }
+function show(){
+  const q=run.qs[run.i], n=run.qs.length;
+  chrome();
+  let body;
+  if(q.type==='spell'){
+    const letters=shuffle(q.word.split('').map((c,i)=>({c,i})));
+    body=`<div class="slots ltr" id="slots">${q.word.split('').map(()=>'<span></span>').join('')}</div>
+      <div class="tiles ltr">${letters.map(l=>`<button class="tile" data-c="${l.c}">${l.c}</button>`).join('')}</div>`;
+  } else {
+    body=`<div class="opts ltr ${q.cls||(q.opts.length===5?'five':'')}">${q.opts.map((o,i)=>`<button class="opt ${!o.e&&o.t.length>4?'txt':''}" data-i="${i}">${o.e?`<span class="e">${o.e}</span>`:''}${o.t?(o.e?`<small>${esc(o.t)}</small>`:esc(o.t)):''}</button>`).join('')}</div>`;
+  }
+  $('#view').innerHTML=`<section class="stage"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button>
+     <div class="bar"><i style="width:${run.i/n*100}%"></i></div><span class="count ltr">${run.i+1} / ${n}</span></div>
+    <div class="pagetag ltr">${q.page}</div>
+    <div class="ask"><button class="say" id="bSay" aria-label="Listen">🔊</button><span class="ltr">${esc(q.ask)}</span></div>
+    <div class="show ltr">${q.html}${lang==='ar'&&q.ar?`<div class="arline" dir="rtl">${esc(q.ar)}</div>`:''}</div>
+    ${body}
+    <div class="why ltr" id="why"><p></p><button class="go" id="bNext">${L('Next','التالي')} ▶</button></div></section>`;
+  const hear=()=>{ if(q.snd){ if(window.speechSynthesis)speechSynthesis.cancel(); SND[q.snd](); } else speak(q.say,true); };
+  $('#bBack').onclick=home; $('#bSay').onclick=hear;
+  if(q.snd) $('#bListen').onclick=hear;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>tapTile(b));
+  $('#bNext').onclick=()=>{ run.i++; run.i<run.qs.length?show():finish(); };
+  run.done=false; run.slip=false; run.pos=0;
+  if(q.snd) setTimeout(()=>SND[q.snd](),350); else if(q.type==='spell') speak(q.say); else speak(q.say);
+}
+function reveal(ok,q){
+  if(ok){ run.score++; sfx.ok(); } else { sfx.bad(); misses[q.key]=(misses[q.key]||0)+1; store.set('misses',misses); }
+  const w=$('#why'); w.className='why ltr show '+(ok?'ok':'no'); w.querySelector('p').textContent=(ok?'✅ ':'💡 ')+q.why;
+  speak((ok?'Yes! ':'')+q.why.replace(/[^\x00-\x7F]/g,''));
+  $('#bNext').focus({preventScroll:true}); w.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function answer(i){
+  if(run.done) return; run.done=true;
+  const q=run.qs[run.i], ok=i===q.answer, btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.answer].classList.add('good');
+  if(!ok) btns[i].classList.add('wrong');
+  const gap=$('.show .gap'); if(gap&&q.fill) gap.textContent=q.fill;
+  reveal(ok,q);
+}
+function tapTile(b){
+  if(run.done) return;
+  const q=run.qs[run.i];
+  if(b.dataset.c===q.word[run.pos]){
+    sfx.tap(); b.disabled=true; b.classList.add('used');
+    $('#slots').children[run.pos].textContent=b.dataset.c; run.pos++;
+    if(run.pos===q.word.length){ run.done=true; const gap=$('.show .gap'); if(gap) gap.textContent=q.word; reveal(!run.slip,q); }
+  } else { run.slip=true; b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); sfx.bad(); }
+}
+function finish(){
+  const n=run.qs.length, st=starsFor(run.score,n), id=run.isle.id;
+  if(st>(stars[id]||0)){ stars[id]=st; store.set('stars',stars); }
+  chrome();
+  const msg=st===3?L('Super star! You are ready!','ممتاز! أنتِ جاهزة'):st===2?L('Well done! One more go for 3 stars?','أحسنتِ! جرّبي مرة أخرى للحصول على 3 نجوم'):L('Good try! Let us look at the answers and play again.','محاولة جيدة! لننظر إلى الأجوبة ونلعب مرة أخرى');
+  $('#view').innerHTML=`<section class="stage end"><div class="big">${st===3?'🏆':'🦁'}</div><h2>${run.score} / ${n}</h2><div class="stars">${starHTML(st)}</div><p>${msg}</p>
+    <div class="row"><button class="ghost" id="bAgain">🔁 ${L('Play again','العبي مرة أخرى')}</button><button class="go" id="bHome">${L('Home','الرئيسية')} ▶</button></div></section>`;
+  $('#bAgain').onclick=()=>start(run.isle); $('#bHome').onclick=home;
+  if(st>=2){ sfx.win(); confetti(); }
+  speak(st===3?'Super star! You are ready!':st===2?'Well done!':'Good try! Let us play again.');
+}
+function parents(){
+  chrome();
+  const ms=Object.entries(misses).sort((a,b)=>b[1]-a[1]).slice(0,14);
+  $('#view').innerHTML=`<section class="stage par ltr" dir="ltr"><div class="top"><button class="back" id="bBack">← Home</button><h2 style="margin:0">For Mum & Dad</h2></div>
+   <p>Science Mid-Term (Term 2) is on <b>Tuesday 22 December, 1st period</b>. The school note says: recognition only, no writing from memory. So Mira circles, ticks and matches.</p>
+   <h2>Stars so far</h2>
+   <div class="tablewrap"><table><tr><th>Box</th><th>Workbook</th><th>Stars</th></tr>
+    ${ISLES.map(i=>`<tr><td>${i.icon} ${i.name}</td><td>${i.sub}</td><td class="n">${starHTML(stars[i.id]||0)}</td></tr>`).join('')}
+    <tr><td>🏆 Big Test</td><td>All pages mixed</td><td class="n">${starHTML(stars.test||0)}</td></tr></table></div>
+   <h2>Questions to practise again</h2>
+   ${ms.length?`<div class="tablewrap"><table><tr><th>Slipped on</th><th>Times</th></tr>${ms.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('')}</table></div>`:'<p>No mistakes saved yet.</p>'}
+   <h2>The facts in two minutes</h2>
+   <ul><li><b>Vertebrates</b> are animals with a <b>backbone</b> (spine). Humans are vertebrates.</li>
+   <li><b>Five groups:</b> birds (feathers, wings) · mammals (fur or hair, milk) · amphibians (thin, moist skin) · reptiles (dry skin with scales) · fish (scales, fins, live in water).</li>
+   <li><b>Page 52 table:</b> eggs on land = birds and reptiles · feathers = birds · thin, moist skin = amphibians · milk = mammals.</li>
+   <li><b>Life processes (page 54):</b> movement, nutrition, growth, making more living things.</li>
+   <li><b>Moving (page 56):</b> running, walking, climbing, jumping, swimming, flying.</li>
+   <li><b>Eggs (pages 60 and 62):</b> birds lay eggs in a nest · chicks hatch · hard shell · the chick cracks it with its beak · baby ducks are ducklings.</li>
+   <li><b>Reptiles (page 65):</b> turtles and crocodiles · eggs on land, turtle eggs in the sand on a beach · egg, baby, adult = life cycle.</li>
+   <li><b>Amphibians (page 66):</b> frogs lay eggs in water, covered in jelly · tadpole · frog.</li></ul>
+   <h2>Please check against her workbook</h2>
+   <p>We do not have the Science Workbook itself. The questions here follow the same lessons in the Science Textbook (pages 46 to 67) and Pearson's answer key. Tonight, open her workbook at pages 46, 47, 48, 52, 54, 56, 58, 60, 62, 65 and 66 and let her read back her own answers, and look at the vertebrates worksheets in the science notebook.</p>
+   <div class="row"><button class="ghost" id="bReset">Clear stars and mistakes</button></div></section>`;
+  $('#bBack').onclick=home;
+  let armed=false; $('#bReset').onclick=e=>{ if(!armed){armed=true;e.target.textContent='Tap again to clear';return;} for(const k in stars)delete stars[k]; for(const k in misses)delete misses[k]; store.set('stars',stars);store.set('misses',misses); toast('Cleared'); parents(); };
+}
+$('#bVoice').onclick=()=>{voiceOn=!voiceOn;store.set('voice',voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();chrome();};
+$('#bLang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('lang',lang);home();};
+home();
+</script>
+</body>
+</html>
