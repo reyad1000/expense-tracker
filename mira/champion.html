@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Champion">
+<meta name="theme-color" content="#eef3ff">
+<title>Mira's Math Champion</title>
+<meta name="claude:search" content="A Grade 1 maths practice game with a number pad. Exam boxes cover missing numbers to 50, counting by 2, adding and taking away to 10 and counting on. A champion arena adds a 60 second speed round, a 20 question timed challenge and training on more and less, ordering, number bonds, doubles and dominoes. It keeps stars and best scores and has an Arabic toggle and a page for parents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;700&display=swap">
+<style>
+/* Math Champion: a bright sports-day stadium. Cool blue ground, green for "go", gold for stars and medals. */
+:root{
+  --bg:#eef3ff; --kraft:#c5d3f3; --card:#ffffff; --ink:#1c2550; --muted:#5d6890;
+  --leaf:#2f9e5b; --leaf-d:#1f7a43; --tape:#ffcf40; --sky:#3d9be0; --berry:#e2557a; --plum:#8a5fd0;
+  --ok:#2f9e5b; --bad:#d9483b; --shadow:0 6px 0 rgba(59,47,30,.16);
+  --display:'Fredoka','Baloo Bhaijaan 2','Comic Sans MS','Segoe UI Rounded',system-ui,sans-serif;
+  --body:'Nunito','Baloo Bhaijaan 2','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;
+  background-image:repeating-linear-gradient(90deg,rgba(59,47,30,.035) 0 2px,transparent 2px 9px)}
+button{font-family:inherit;font-weight:800;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:880px;margin:0 auto;padding:10px 16px 48px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.45rem;font-weight:700;color:var(--leaf-d)}
+.brand .ape{font-size:2rem;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);font-size:.95rem;min-height:44px}
+.chip.on{background:var(--tape)}
+.bank{background:var(--tape);border-radius:999px;padding:9px 14px;font-family:var(--display);font-size:1.1rem;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+
+.hero{background:var(--card);border-radius:26px;padding:18px 22px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;border:3px dashed var(--kraft)}
+.hero::before,.hero::after{content:"";position:absolute;top:-12px;width:86px;height:24px;background:var(--tape);opacity:.9;transform:rotate(-4deg)}
+.hero::before{left:24px}.hero::after{right:24px;transform:rotate(5deg)}
+.hero h1{font-size:clamp(1.5rem,4.4vw,2.2rem)}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:1.05rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.isle{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);text-align:start;display:flex;flex-direction:column;gap:6px;border-top:10px solid var(--c);transition:transform .12s}
+.isle:active{transform:translateY(4px)}
+.isle .big{font-size:2.6rem;line-height:1}
+.isle h3{font-size:1.3rem}
+.isle small{color:var(--muted);font-size:.95rem}
+.isle .st{font-size:1.3rem;letter-spacing:2px;margin-top:4px}
+.isle.test{grid-column:1/-1;background:var(--leaf);color:#fff;border-top-color:var(--tape);flex-direction:row;align-items:center;gap:16px}
+.isle.test small{color:#e6f7ec}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.link{background:var(--card);border-radius:999px;padding:12px 18px;box-shadow:var(--shadow)}
+
+.stage{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px}
+.bar{flex:1;height:16px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:999px;transition:width .3s}
+.count{font-family:var(--display);font-variant-numeric:tabular-nums}
+.ask{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-size:clamp(1.25rem,3.8vw,1.7rem);text-align:center;margin:4px 0 12px}
+.say{background:var(--tape);border-radius:50%;width:52px;height:52px;font-size:1.5rem;flex:none;box-shadow:var(--shadow)}
+.show{background:var(--bg);border-radius:22px;padding:18px;text-align:center;margin-bottom:16px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pic{font-size:clamp(3rem,11vw,4.6rem);line-height:1.1}
+.word{font-family:var(--display);font-size:clamp(2rem,7.5vw,3.2rem);font-weight:700;letter-spacing:1px}
+.word mark{background:var(--tape);border-radius:8px;padding:0 4px;color:inherit}
+.sent{font-family:var(--display);font-size:clamp(1.4rem,5vw,2.2rem)}
+.sent b{color:var(--berry);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.gap{display:inline-block;min-width:2.2em;border-bottom:5px solid var(--ink);margin:0 .15em;color:var(--leaf-d)}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:520px){.opts.three{grid-template-columns:1fr}}
+.opt{background:#fff;border:4px solid var(--kraft);border-radius:22px;padding:14px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:var(--shadow);font-family:var(--display);font-size:clamp(1.5rem,5vw,2.2rem);transition:transform .1s}
+.opt:active{transform:translateY(4px)}
+.opt .e{font-size:clamp(1.8rem,6.5vw,2.8rem);line-height:1.15;word-break:break-all}
+.opt small{font-family:var(--body);font-size:1rem;color:var(--muted)}
+.opt.txt{font-size:clamp(1.15rem,3.8vw,1.5rem);text-align:center}
+.opt.good{border-color:var(--ok);background:#e3f6ea;animation:pop .35s}
+.opt.wrong{border-color:var(--bad);background:#fde7e4;animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.why{margin-top:16px;border-radius:20px;padding:14px 16px;font-size:1.15rem;display:none;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.why.show{display:flex}
+.why.ok{background:#e3f6ea}.why.no{background:#fde7e4}
+.why p{margin:0;flex:1;min-width:200px}
+.go{background:var(--leaf);color:#fff;border-radius:999px;padding:14px 26px;font-size:1.2rem;box-shadow:0 6px 0 var(--leaf-d);min-height:52px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--leaf-d)}
+
+.learn h2{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:8px}
+.rule{background:var(--bg);border-radius:20px;padding:14px 18px;margin:10px 0;font-size:1.2rem;border-inline-start:8px solid var(--c,var(--leaf))}
+.rule b{font-family:var(--display);font-size:1.3rem}
+.ex{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ex span{background:#fff;border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:1.15rem}
+.center{text-align:center;margin-top:16px}
+.end{text-align:center}
+.end .big{font-size:4rem}
+.end .stars{font-size:3rem;letter-spacing:6px;margin:8px 0}
+.end p{font-size:1.2rem;color:var(--muted)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ghost{background:var(--bg);border-radius:999px;padding:14px 22px;font-size:1.1rem;min-height:52px}
+
+.par h2{margin:18px 0 8px;font-size:1.3rem}
+.par table{width:100%;border-collapse:collapse;font-size:1rem}
+.par th,.par td{text-align:start;padding:8px 10px;border-bottom:2px solid var(--bg);vertical-align:top}
+.par td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.par ul{margin:6px 0;padding-inline-start:22px;line-height:1.55}
+.tablewrap{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;transition:transform .25s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+[dir=rtl] .ask,[dir=rtl] .hero,[dir=rtl] .learn{font-family:'Baloo Bhaijaan 2',var(--display)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.sec{font-size:1.25rem;margin:18px 4px 10px}
+.pagetag{display:inline-block;background:var(--bg);border-radius:999px;padding:4px 12px;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.sum{font-family:var(--display);font-size:clamp(2.4rem,9vw,3.6rem);font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.gap.filled,.gapcar.filled{color:var(--leaf-d)}
+.hint2{color:var(--muted);font-size:1.05rem}
+.track{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.car{min-width:64px;height:70px;border-radius:16px;background:#fff;border:4px solid var(--kraft);display:grid;place-items:center;font-family:var(--display);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;padding:0 6px}
+.gapcar{border-style:dashed;border-color:var(--berry);color:var(--berry);background:#fff5f8}
+.gapcar.filled{border-style:solid;border-color:var(--ok);background:#e3f6ea}
+.story{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.3}
+.story b{font-family:var(--display);margin:0 6px}
+.story .gone{opacity:.28;text-decoration:line-through}
+.show .sent{font-size:clamp(1.1rem,3.6vw,1.4rem)}
+.domino{display:inline-flex;border:5px solid var(--ink);border-radius:18px;background:#fff;overflow:hidden}
+.half{display:grid;grid-template-columns:repeat(3,22px);grid-template-rows:repeat(3,22px);gap:6px;padding:14px}
+.half+.half{border-inline-start:5px solid var(--ink)}
+.half i{border-radius:50%}.half i.on{background:var(--ink)}
+.padwrap{max-width:340px;margin:0 auto}
+.disp{height:70px;border-radius:18px;border:4px solid var(--kraft);background:#fff;font-family:var(--display);font-size:2.6rem;font-weight:700;display:grid;place-items:center;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.disp.good{border-color:var(--ok);background:#e3f6ea}.disp.wrong{border-color:var(--bad);background:#fde7e4;font-size:1.8rem}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{height:64px;border-radius:18px;background:#fff;border:4px solid var(--kraft);box-shadow:var(--shadow);font-family:var(--display);font-size:1.9rem}
+.key:active{transform:translateY(4px)}
+.key.ok{background:var(--leaf);border-color:var(--leaf-d);color:#fff}.key.del{background:var(--bg)}
+.opt.num{font-size:clamp(2.4rem,9vw,3.4rem);font-variant-numeric:tabular-nums}
+.slots3{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.slots3 span{width:84px;height:70px;border-bottom:6px solid var(--ink);font-family:var(--display);font-size:2.4rem;text-align:center;line-height:66px}
+.isle.arena{flex-direction:row;align-items:center;gap:14px;background:#fff8dd;border-top-color:var(--tape)}
+.scoreline{display:flex;justify-content:space-between;font-family:var(--display);font-size:1.2rem;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="ape">🏆</span><span id="brand">Mira's Math Champion</span></div>
+    <div class="tools">
+      <span class="bank" id="bank">⭐ 0</span>
+      <button class="chip" id="bVoice">🔊 Voice</button>
+      <button class="chip" id="bLang">عربي</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<canvas id="confetti"></canvas>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('mira_champ_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('mira_champ_'+k,JSON.stringify(v));}catch(e){}}
+};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- language ---------- */
+let lang=store.get('lang','en');
+const L=(en,ar)=>lang==='ar'?ar:en;
+
+/* ---------- sound + voice ---------- */
+let actx;
+function tone(f,d,type='sine',vol=.14,when=0){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const sfx={ok(){tone(660,.12);tone(880,.16,'sine',.14,.1);},bad(){tone(220,.25,'square',.06);},tap(){tone(520,.06,'triangle',.08);},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.14,i*.12));}};
+let voiceOn=store.get('voice',true),chosen=null;
+function pickVoice(){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  const en=vs.filter(v=>/^en/i.test(v.lang));
+  const prefer=['Samantha','Karen','Moira','Google UK English Female','Google US English','Microsoft Libby','Microsoft Sonia','Microsoft Aria','Microsoft Zira'];
+  chosen=en.find(v=>prefer.some(p=>v.name.includes(p)))||en.find(v=>/female/i.test(v.name))||en[0]||null;
+}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,force){
+  if(!window.speechSynthesis||(!voiceOn&&!force))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(chosen)u.voice=chosen;u.lang=(chosen&&chosen.lang)||'en-GB';u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u);}catch(e){}
+}
+function confetti(){
+  const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#2f9e5b','#ffcf40','#3d9be0','#e2557a','#8a5fd0','#d9bf94'];
+  const ps=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:6+Math.random()*7,c:cols[Math.random()*cols.length|0],v:2+Math.random()*3,a:Math.random()*6.28,s:Math.random()*.2-.1}));
+  let t=0;const id=setInterval(()=>{x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*1.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore();});if(++t>150){clearInterval(id);x.clearRect(0,0,c.width,c.height);}},16);
+}
+
+const MODE='champ';
+/* ---------- content: Maths mid-term (Term 2, Sunday 27 Dec) + whole-term competition training ---------- */
+/* Exam sheet: missing numbers to 50 · count by 2 to 20 · add and subtract to 10 without objects (Workbook 2 p.8, 9) · counting on (p.11, 14, 15). */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const one=a=>a[R(0,a.length-1)];
+const GAP='<span class="gap">?</span>';
+const sum=t=>`<div class="sum">${t.replace('?',GAP)}</div>`;
+const track=(nums,g)=>`<div class="track">${nums.map((n,i)=>`<span class="car${i===g?' gapcar':''}">${i===g?'?':n}</span>`).join('')}</div>`;
+const pad=(o)=>Object.assign({kind:'pad'},o);
+
+function gTrain(max=50){
+  let s=Math.random()<.45?one([7,8,17,18,27,28,37,38,46]):R(1,max-4); if(s>max-4)s=max-4;
+  const nums=[0,1,2,3,4].map(i=>s+i), g=R(0,4);
+  return pad({tag:'Missing numbers to 50',ask:'Which number is missing?',askAr:'ما العدد الناقص؟',html:track(nums,g),say:'Which number is missing?',answer:nums[g],
+    why:`${nums.join(', ')}. The missing number is ${nums[g]}.`,key:`Missing number: ${nums.map((n,i)=>i===g?'__':n).join(' ')} → ${nums[g]}`});
+}
+function gTwos(){
+  const s=2*R(1,6), nums=[0,1,2,3,4].map(i=>s+2*i), g=R(1,4);
+  return pad({tag:'Count by 2',ask:'Count by 2. Which number is missing?',askAr:'عدّي اثنين اثنين. ما العدد الناقص؟',html:track(nums,g),say:'Count by two. Which number is missing?',answer:nums[g],
+    why:`Count by 2: ${nums.join(', ')}. Each hop adds 2.`,key:`Count by 2: ${nums.map((n,i)=>i===g?'__':n).join(' ')} → ${nums[g]}`});
+}
+function gAdd(){ const a=R(0,9), b=R(a===0?1:0,10-a); return pad({tag:'Adding to 10',ask:'Add',askAr:'اجمعي',html:sum(`${a} + ${b} = ?`),say:`${a} plus ${b}`,answer:a+b,
+  why:`${a} + ${b} = ${a+b}. Put ${Math.max(a,b)} in your head and count on ${Math.min(a,b)}.`,key:`${a} + ${b} = ${a+b}`}); }
+function gSub(){ const a=R(2,10), b=R(1,a); return pad({tag:'Taking away to 10',ask:'Take away',askAr:'اطرحي',html:sum(`${a} − ${b} = ?`),say:`${a} take away ${b}`,answer:a-b,
+  why:`${a} − ${b} = ${a-b}. Start at ${a} and hop back ${b}.`,key:`${a} − ${b} = ${a-b}`}); }
+function gBond(lo,hi){ const t=R(lo,hi), a=R(0,t), left=Math.random()<.5;
+  return pad({tag:'Number bonds',ask:'Find the missing number',askAr:'ما العدد الناقص؟',html:sum(left?`? + ${a} = ${t}`:`${a} + ? = ${t}`),say:left?`What plus ${a} makes ${t}?`:`${a} plus what makes ${t}?`,answer:t-a,
+    why:`${a} and ${t-a} make ${t}.`,key:`${left?'__ + '+a:a+' + __'} = ${t} → ${t-a}`}); }
+function gDouble(hi){ const n=R(1,hi); return pad({tag:'Doubles',ask:'Double it!',askAr:'الضِّعف',html:sum(`${n} + ${n} = ?`),say:`${n} plus ${n}`,answer:2*n,why:`Double ${n} is ${2*n}.`,key:`${n} + ${n} = ${2*n}`}); }
+function gStory(){
+  const add=Math.random()<.5, T=one([['🐸','frogs','on a log','hop on','hop off'],['🐦','birds','on a branch','fly in','fly away'],['👽','aliens','in a spaceship','climb in','climb out'],['🐟','fish','in a pond','swim in','swim away']]);
+  if(add){ const a=R(1,6), b=R(1,Math.min(4,10-a));
+    return pad({tag:'Number stories',ask:'How many now?',askAr:'كم العدد الآن؟',html:`<div class="story">${T[0].repeat(a)} <b>+</b> ${T[0].repeat(b)}</div><div class="sent">${a} ${T[1]} ${T[2]}. ${b} more ${T[3]}.</div>${sum(`${a} + ${b} = ?`)}`,
+      say:`${a} ${T[1]} ${T[2]}. ${b} more ${T[3]}. How many now?`,answer:a+b,why:`${a} + ${b} = ${a+b} ${T[1]}.`,key:`Story: ${a} + ${b} = ${a+b}`}); }
+  const a=R(3,9), b=R(1,a-1);
+  return pad({tag:'Number stories',ask:'How many are left?',askAr:'كم بقي؟',html:`<div class="story">${T[0].repeat(a-b)}<span class="gone">${T[0].repeat(b)}</span></div><div class="sent">${a} ${T[1]} ${T[2]}. ${b} ${T[4]}.</div>${sum(`${a} − ${b} = ?`)}`,
+    say:`${a} ${T[1]} ${T[2]}. ${b} ${T[4]}. How many are left?`,answer:a-b,why:`${a} − ${b} = ${a-b} ${T[1]} left.`,key:`Story: ${a} − ${b} = ${a-b}`});
+}
+function gCountOn(maxAdd){
+  let a,b;
+  if(maxAdd<=3){ b=R(1,3); a=R(4,47); }
+  else { b=R(1,6); a=one([R(11,19),R(21,29),R(30,44),R(4,9)]); }
+  if(a+b>50) a=50-b;
+  return pad({tag:'Counting on',ask:'Count on',askAr:'عدّي للأمام',html:sum(`${a} + ${b} = ?`)+`<div class="hint2">Start at ${a}. Hop on ${b}.</div>`,say:`${a} plus ${b}`,answer:a+b,
+    why:`Start at ${a}: ${Array.from({length:b},(_,i)=>a+i+1).join(', ')}. ${a} + ${b} = ${a+b}.`,key:`${a} + ${b} = ${a+b}`});
+}
+function gMoreLess(two){
+  const d=two&&Math.random()<.5?2:1, more=Math.random()<.5, n=more?R(1,50-d):R(d+1,50), x=Math.random()<.4?one([9,10,19,20,29,30,39,40,49].filter(v=>more?v+d<=50:v-d>=1)):n;
+  return pad({tag:d+' more, '+d+' less',ask:`${d} ${more?'more':'less'}`,askAr:more?'أكثر':'أقل',html:`<div class="sent">${d} ${more?'more':'less'} than</div><div class="word">${x}</div>`,say:`What is ${d} ${more?'more':'less'} than ${x}?`,answer:more?x+d:x-d,
+    why:`${d} ${more?'more':'less'} than ${x} is ${more?x+d:x-d}.`,key:`${d} ${more?'more':'less'} than ${x} → ${more?x+d:x-d}`});
+}
+function gBigger(){
+  let a=R(1,50), b; do{ b=Math.random()<.4?Number(String(a).split('').reverse().join(''))||R(1,50):R(1,50); }while(b===a||b>50||b<1);
+  const small=Math.random()<.35, ans=small?Math.min(a,b):Math.max(a,b);
+  return {kind:'choice',tag:'Bigger or smaller',ask:small?'Tap the SMALLER number':'Tap the BIGGER number',askAr:small?'المسي العدد الأصغر':'المسي العدد الأكبر',html:'',say:small?'Tap the smaller number':'Tap the bigger number',opts:[a,b],answer:[a,b].indexOf(ans),
+    why:`${ans} is ${small?'smaller':'bigger'} than ${ans===a?b:a}.`,key:`${small?'Smaller':'Bigger'} of ${a} and ${b} → ${ans}`};
+}
+function gOrder(){
+  const s=new Set(); while(s.size<3) s.add(R(1,40)); const nums=[...s], sorted=nums.slice().sort((x,y)=>x-y);
+  return {kind:'order',tag:'Ordering numbers',ask:'Tap the numbers in order. Start with the smallest.',askAr:'رتّبي الأعداد من الأصغر إلى الأكبر',html:'',say:'Tap the numbers in order. Start with the smallest.',nums,sorted,
+    why:`Smallest first: ${sorted.join(', ')}.`,key:`Order ${nums.join(', ')} → ${sorted.join(', ')}`};
+}
+const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const half=n=>`<span class="half">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('')}</span>`;
+function gDomino(){ const a=R(0,6), b=R(a===0?1:0,6);
+  return pad({tag:'Dominoes',ask:'How many dots altogether?',askAr:'كم نقطة في المجموع؟',html:`<div class="domino">${half(a)}${half(b)}</div>`,say:'How many dots altogether?',answer:a+b,why:`${a} + ${b} = ${a+b} dots.`,key:`Domino ${a} + ${b} = ${a+b}`}); }
+
+/* ---------- boxes ---------- */
+const mix=(...f)=>()=>one(f)();
+const EXAM=[
+ {id:'train',icon:'🚂',c:'var(--sky)',name:'Number Train to 50',nameAr:'قطار الأعداد إلى 50',sub:'Missing numbers, counting by 1',make:()=>gTrain(50),n:8,
+  learn:`<h2>🚂 Missing numbers to 50</h2><div class="rule">Say the number <b>before</b> the gap, then count on one more.</div>
+   <div class="rule" style="--c:var(--berry)">Careful at the tens: after <b>19</b> comes <b>20</b>, after <b>29</b> comes <b>30</b>, after <b>39</b> comes <b>40</b>, after <b>49</b> comes <b>50</b>.</div>${track([27,28,29,30,31],-1)}`,
+  read:'Say the number before the gap, then count on one more. Be careful at the tens. After 29 comes 30. After 39 comes 40. After 49 comes 50.'},
+ {id:'twos',icon:'🐸',c:'var(--leaf)',name:'Frog Hops by 2',nameAr:'قفزات الضفدع: اثنين اثنين',sub:'Count by 2 to 20',make:gTwos,n:8,
+  learn:`<h2>🐸 Count by 2 to 20</h2><div class="rule">The frog hops over one number every time.</div>${track([2,4,6,8,10],-1)}${track([12,14,16,18,20],-1)}<div class="rule" style="--c:var(--tape)">Say it like a song: <b>2, 4, 6, 8, 10 · 12, 14, 16, 18, 20</b></div>`,
+  read:'Count by two. 2, 4, 6, 8, 10. 12, 14, 16, 18, 20.'},
+ {id:'addsub',icon:'⚡',c:'var(--berry)',name:'Add and Take Away to 10',nameAr:'الجمع والطرح إلى 10',sub:'Workbook 2, pages 8 and 9',make:mix(gAdd,gAdd,gSub,gSub,()=>gBond(5,7),()=>gDouble(6),gStory),n:10,
+  learn:`<h2>⚡ Add and take away to 10</h2><div class="rule" style="--c:var(--leaf)"><b>Adding:</b> put the bigger number in your head and count on. 6 + 3 → 6 ... 7, 8, <b>9</b></div>
+   <div class="rule" style="--c:var(--berry)"><b>Taking away:</b> start at the first number and hop back. 7 − 2 → 7 ... 6, <b>5</b></div>
+   <div class="rule" style="--c:var(--tape)"><b>Doubles:</b> 3 + 3 = 6 · 4 + 4 = 8 · 5 + 5 = 10 · 6 + 6 = 12</div>
+   <div class="rule" style="--c:var(--plum)"><b>Missing number:</b> 2 + ? = 5. Count from 2 up to 5: 3, 4, 5. That is <b>3</b> hops.</div>`,
+  read:'Adding: put the bigger number in your head and count on. Taking away: start at the first number and hop back. Doubles: 3 and 3 is 6. 4 and 4 is 8. 5 and 5 is 10. 6 and 6 is 12.'},
+ {id:'counton',icon:'🫙',c:'var(--plum)',name:'Counting On',nameAr:'العدّ للأمام',sub:'Workbook 2, pages 11, 14 and 15',make:mix(()=>gCountOn(3),()=>gCountOn(3),()=>gCountOn(6)),n:10,
+  learn:`<h2>🫙 Counting on</h2><div class="rule">Start at the <b>big number</b>. Do not count from 1!</div>
+   <div class="rule" style="--c:var(--plum)">23 + 3 → say 23, then hop: 24, 25, <b>26</b></div>
+   <div class="rule" style="--c:var(--tape)">Look for the pattern: 4 + 3 = <b>7</b> · 14 + 3 = <b>17</b> · 24 + 3 = <b>27</b></div>
+   <div class="rule" style="--c:var(--berry)">Careful at the tens: 29 + 3 → 30, 31, <b>32</b></div>`,
+  read:'Start at the big number. Do not count from 1. 23 plus 3. Say 23, then hop. 24, 25, 26.'},
+];
+const TRAIN=[
+ {id:'moreless',icon:'↔️',c:'var(--sky)',name:'More and Less',nameAr:'أكثر وأقل',sub:'1 more, 1 less, 2 more, 2 less',make:()=>gMoreLess(true),n:10},
+ {id:'order',icon:'🪜',c:'var(--leaf)',name:'Order and Compare',nameAr:'الترتيب والمقارنة',sub:'Smallest first, bigger number',make:mix(gOrder,gBigger),n:10},
+ {id:'bonds',icon:'🧩',c:'var(--berry)',name:'Bonds and Doubles',nameAr:'مكونات العدد والضِّعف',sub:'Making 4 to 10, doubles to 20',make:mix(()=>gBond(4,8),()=>gBond(10,10),()=>gDouble(10)),n:10},
+ {id:'pics',icon:'🎲',c:'var(--plum)',name:'Dominoes and Stories',nameAr:'الدومينو والمسائل',sub:'Count the dots, number stories',make:mix(gDomino,gStory),n:8},
+];
+const ALL=[...EXAM,...TRAIN];
+const anyQ=()=>one([()=>gTrain(50),gTwos,gAdd,gAdd,gSub,gSub,()=>gBond(4,10),()=>gDouble(10),()=>gCountOn(3),()=>gCountOn(6),()=>gMoreLess(true),gBigger,gDomino])();
+const stars=store.get('stars',{}), misses=store.get('misses',{}), rec=store.get('rec',{speed:0,chal:0,chalTime:0});
+const starsFor=(sc,n)=>sc>=n-1?3:sc>=Math.ceil(n*.6)?2:sc>0?1:0;
+const starHTML=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>Object.values(stars).reduce((a,b)=>a+b,0);
+const medal=s=>s>=18?'🥇':s>=12?'🥈':s>=7?'🥉':'';
+
+/* ---------- screens ---------- */
+let timer=null; const stopTimer=()=>{ if(timer){clearInterval(timer);timer=null;} };
+function chrome(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('#brand').textContent=MODE==='exam'?L("Mira's Maths Exam",'امتحان ميرا في الرياضيات'):L("Mira's Math Champion",'ميرا بطلة الرياضيات');
+  $('#bank').textContent='⭐ '+total();
+  $('#bVoice').textContent=(voiceOn?'🔊 ':'🔇 ')+L('Voice','الصوت'); $('#bVoice').classList.toggle('on',voiceOn);
+  $('#bLang').textContent=lang==='ar'?'English':'عربي';
+}
+const card=i=>`<button class="isle" style="--c:${i.c}" data-id="${i.id}"><span class="big">${i.icon}</span><h3><bdi>${L(i.name,i.nameAr)}</bdi></h3><small><bdi>${i.sub}</bdi></small><span class="st">${starHTML(stars[i.id]||0)}</span></button>`;
+function home(){
+  stopTimer(); if(window.speechSynthesis) speechSynthesis.cancel();
+  chrome();
+  $('#view').innerHTML=`
+   <section class="hero"><h1>${MODE==='exam'?L('Hello Mira! Let us get ready for the maths exam.','مرحباً ميرا! هيا نستعد لامتحان الرياضيات'):L('Hello Mira! Ready to be the maths champion?','مرحباً ميرا! هل أنتِ جاهزة لتكوني بطلة الرياضيات؟')}</h1>
+     <p>${MODE==='exam'?L('Play every box, collect 3 stars, then try the Big Test.','العبي كل الصناديق واجمعي 3 نجوم ثم جرّبي الامتحان الكبير'):L('Train in the boxes, then beat your record in the Speed Round.','تدرّبي في الصناديق ثم اكسري رقمك في جولة السرعة')}</p></section>
+   ${MODE==='champ'?'':`<h2 class="sec">📘 ${L('Sunday exam','امتحان الأحد')}</h2>
+   <section class="grid">${EXAM.map(card).join('')}
+     <button class="isle test" data-id="test"><span class="big">📝</span><span><h3>${L('Big Test','الامتحان الكبير')}</h3><small>${L('12 questions, like the exam','12 سؤالاً مثل الامتحان')}</small><span class="st" style="display:block">${starHTML(stars.test||0)}</span></span></button></section>`}
+   ${MODE==='exam'?'':`<h2 class="sec">🏆 ${L('Champion Arena: competition training','ساحة الأبطال: تدريب المسابقة')}</h2>
+   <section class="grid">
+     <button class="isle arena" data-id="speed"><span class="big">⏱️</span><span><h3>${L('Speed Round','جولة السرعة')}</h3><small>${L('60 seconds. How many can you get?','60 ثانية. كم سؤالاً تحلّين؟')}</small><span class="st" style="display:block"><bdi>${L('Best','الأفضل')}: ${rec.speed} ${medal(rec.speed)}</bdi></span></span></button>
+     <button class="isle arena" data-id="chal"><span class="big">🥇</span><span><h3>${L('Champion Challenge','تحدي البطلة')}</h3><small>${L('20 questions from the whole term, no help','20 سؤالاً من كل الفصل بدون مساعدة')}</small><span class="st" style="display:block"><bdi>${L('Best','الأفضل')}: ${rec.chal} / 20${rec.chalTime?' · '+rec.chalTime+' s':''}</bdi></span></span></button>
+     ${TRAIN.map(card).join('')}</section>`}
+   <div class="foot"><button class="link" id="bPar">👨‍👩‍👧 ${L('For Mum & Dad','لماما وبابا')}</button></div>`;
+  document.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{ sfx.tap(); const id=b.dataset.id;
+    if(id==='test') return start({id:'test',n:12,make:null});
+    if(id==='speed') return arena('speed'); if(id==='chal') return arena('chal');
+    const isle=ALL.find(i=>i.id===id); isle.learn?learn(isle):start(isle); });
+  $('#bPar').onclick=parents;
+}
+function learn(isle){
+  chrome();
+  $('#view').innerHTML=`<section class="stage learn"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button></div>
+    <div class="ltr">${isle.learn}</div>
+    <div class="row"><button class="ghost" id="bRead">🔊 ${L('Read it to me','اقرئي لي')}</button><button class="go" id="bGo">${L('Play','هيا نلعب')} ▶</button></div></section>`;
+  $('#bBack').onclick=home; $('#bRead').onclick=()=>speak(isle.read,true); $('#bGo').onclick=()=>{sfx.tap();start(isle);};
+  speak(isle.read);
+}
+const padHTML=`<div class="padwrap ltr"><div class="disp" id="disp">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-k="${n}">${n}</button>`).join('')}<button class="key del" data-k="del" aria-label="Delete">⌫</button><button class="key" data-k="0">0</button><button class="key ok" data-k="ok" aria-label="OK">✔</button></div></div>`;
+function body(q){
+  if(q.kind==='pad') return padHTML;
+  if(q.kind==='choice') return `<div class="opts ltr">${q.opts.map((o,i)=>`<button class="opt num" data-i="${i}">${o}</button>`).join('')}</div>`;
+  return `<div class="slots3 ltr">${q.nums.map(()=>'<span></span>').join('')}</div><div class="opts three ltr">${q.nums.map(n=>`<button class="opt num" data-n="${n}">${n}</button>`).join('')}</div>`;
+}
+let run=null;
+function start(isle){
+  const qs=isle.id==='test'?shuffle([].concat(...EXAM.map(i=>[i.make(),i.make(),i.make()]))):Array.from({length:isle.n},()=>isle.make());
+  run={isle,qs,i:0,score:0,mode:'play'}; show();
+}
+function show(){
+  const q=run.qs[run.i], n=run.qs.length; chrome();
+  $('#view').innerHTML=`<section class="stage"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button>
+     <div class="bar"><i style="width:${run.i/n*100}%"></i></div><span class="count ltr">${run.i+1} / ${n}</span></div>
+    <div class="pagetag ltr">${q.tag}</div>
+    <div class="ask"><button class="say" id="bSay" aria-label="Listen">🔊</button><span>${lang==='ar'&&q.askAr?esc(q.askAr):'<span class="ltr">'+esc(q.ask)+'</span>'}</span></div>
+    ${q.html?`<div class="show ltr">${q.html}</div>`:''}
+    ${body(q)}
+    <div class="why ltr" id="why"><p></p><button class="go" id="bNext">${L('Next','التالي')} ▶</button></div></section>`;
+  $('#bBack').onclick=home; $('#bSay').onclick=()=>speak(q.say,true);
+  $('#bNext').onclick=()=>{ run.i++; run.i<run.qs.length?show():finish(); };
+  run.done=false; run.tries=0; run.typed=''; run.pos=0; run.slip=false;
+  wire(q,(ok)=>reveal(ok,q)); speak(q.say);
+}
+/* wire the answer controls; cb(okFirstTry) is called once when the question is finished */
+function wire(q,cb,fast){
+  if(q.kind==='pad'){
+    const disp=$('#disp');
+    const check=()=>{ if(run.done||!run.typed) return; const ok=Number(run.typed)===q.answer;
+      if(ok){ run.done=true; disp.classList.add('good'); fillGap(q); cb(run.tries===0); }
+      else if(fast||run.tries>=1){ run.done=true; disp.classList.add('wrong'); disp.textContent=run.typed+' ✗ → '+q.answer; fillGap(q); cb(false); }
+      else { run.tries++; sfx.bad(); disp.classList.add('wrong'); toast(L('Not yet. Try once more!','ليس بعد. حاولي مرة أخرى!')); setTimeout(()=>{ if(run.done)return; run.typed=''; disp.innerHTML='&nbsp;'; disp.classList.remove('wrong'); },700); } };
+    document.querySelectorAll('.key').forEach(b=>b.onclick=()=>{ if(run.done) return; const k=b.dataset.k; sfx.tap();
+      if(k==='del') run.typed=run.typed.slice(0,-1); else if(k==='ok') return check(); else if(run.typed.length<2) run.typed+=k;
+      disp.classList.remove('wrong'); disp.textContent=run.typed||'\u00a0';
+      if(fast&&run.typed.length>=String(q.answer).length) check(); });
+  } else if(q.kind==='choice'){
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(run.done) return; run.done=true; const i=+b.dataset.i, ok=i===q.answer, bs=document.querySelectorAll('.opt');
+      bs.forEach(x=>x.disabled=true); bs[q.answer].classList.add('good'); if(!ok) b.classList.add('wrong'); cb(ok); });
+  } else {
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(run.done||b.disabled) return;
+      if(+b.dataset.n===q.sorted[run.pos]){ sfx.tap(); b.disabled=true; b.classList.add('good'); document.querySelector('.slots3').children[run.pos].textContent=b.dataset.n; run.pos++;
+        if(run.pos===q.sorted.length){ run.done=true; cb(!run.slip); } }
+      else { run.slip=true; sfx.bad(); b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); } });
+  }
+}
+function fillGap(q){ const g=document.querySelector('.show .gap, .show .gapcar'); if(g){ g.textContent=q.answer; g.classList.add('filled'); } }
+function miss(q){ misses[q.key]=(misses[q.key]||0)+1; store.set('misses',misses); }
+function reveal(ok,q){
+  if(ok){ run.score++; sfx.ok(); } else { sfx.bad(); miss(q); }
+  const w=$('#why'); w.className='why ltr show '+(ok?'ok':'no'); w.querySelector('p').textContent=(ok?'✅ ':'💡 ')+q.why;
+  speak((ok?'Yes! ':'')+q.why.replace('−','take away'));
+  $('#bNext').focus({preventScroll:true}); w.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function finish(){
+  const n=run.qs.length, st=starsFor(run.score,n), id=run.isle.id;
+  if(st>(stars[id]||0)){ stars[id]=st; store.set('stars',stars); }
+  chrome();
+  const msg=st===3?L('Super star! You are ready!','ممتاز! أنتِ جاهزة'):st===2?L('Well done! One more go for 3 stars?','أحسنتِ! جرّبي مرة أخرى للحصول على 3 نجوم'):L('Good try! Let us play again.','محاولة جيدة! لنلعب مرة أخرى');
+  $('#view').innerHTML=`<section class="stage end"><div class="big">${st===3?'🏆':'🐿️'}</div><h2>${run.score} / ${n}</h2><div class="stars">${starHTML(st)}</div><p>${msg}</p>
+    <div class="row"><button class="ghost" id="bAgain">🔁 ${L('Play again','العبي مرة أخرى')}</button><button class="go" id="bHome">${L('Home','الرئيسية')} ▶</button></div></section>`;
+  $('#bAgain').onclick=()=>start(run.isle); $('#bHome').onclick=home;
+  if(st>=2){ sfx.win(); confetti(); }
+  speak(st===3?'Super star! You are ready!':st===2?'Well done!':'Good try! Let us play again.');
+}
+
+/* ---------- Champion Arena: speed round (60 s) and champion challenge (20 questions, stopwatch) ---------- */
+function arena(mode){
+  chrome(); if(window.speechSynthesis) speechSynthesis.cancel();
+  const speed=mode==='speed';
+  $('#view').innerHTML=`<section class="stage end"><div class="big">${speed?'⏱️':'🥇'}</div><h2>${speed?L('Speed Round','جولة السرعة'):L('Champion Challenge','تحدي البطلة')}</h2>
+    <p>${speed?L('You have 60 seconds. Answer as many as you can. No voice, just you and the numbers!','عندك 60 ثانية. أجيبي عن أكبر عدد من الأسئلة!'):L('20 questions from the whole term. No hints. The clock is running!','20 سؤالاً من كل الفصل. بدون مساعدة. الساعة تعمل!')}</p>
+    <div class="row"><button class="ghost" id="bHome">← ${L('Home','الرئيسية')}</button><button class="go" id="bGo">${L('Ready, steady, go!','استعداد، انطلاق!')} ▶</button></div></section>`;
+  $('#bHome').onclick=home;
+  $('#bGo').onclick=()=>{ sfx.tap(); run={mode,score:0,asked:0,t0:Date.now(),left:60,streak:0,best:0}; nextArena();
+    stopTimer(); timer=setInterval(()=>{ const el=$('#clock'); if(!el) return stopTimer();
+      const s=Math.floor((Date.now()-run.t0)/1000);
+      if(speed){ run.left=60-s; el.textContent='⏱️ '+Math.max(0,run.left)+' s'; $('#tbar').style.width=Math.max(0,run.left)/60*100+'%'; if(run.left<=0) endArena(); }
+      else el.textContent='⏱️ '+s+' s'; },250); };
+}
+function nextArena(){
+  const speed=run.mode==='speed';
+  if(!speed&&run.asked>=20) return endArena();
+  const q=(!speed&&Math.random()<.12)?gOrder():anyQ(); run.q=q; run.asked++;
+  run.done=false; run.tries=0; run.typed=''; run.pos=0; run.slip=false;
+  $('#view').innerHTML=`<section class="stage"><div class="top"><button class="back" id="bBack">← ${L('Stop','إيقاف')}</button>
+     <div class="bar"><i id="tbar" style="width:${speed?Math.max(0,run.left)/60*100:(run.asked-1)/20*100}%;background:var(--berry)"></i></div>
+     <span class="count ltr" id="clock">⏱️ ${speed?Math.max(0,run.left):Math.floor((Date.now()-run.t0)/1000)} s</span></div>
+    <div class="scoreline ltr"><span>✅ ${run.score}</span><span>${speed?'🔥 '+run.streak:run.asked+' / 20'}</span></div>
+    <div class="ask"><span>${lang==='ar'&&q.askAr?esc(q.askAr):'<span class="ltr">'+esc(q.ask)+'</span>'}</span></div>
+    ${q.html?`<div class="show ltr">${q.html}</div>`:''}${body(q)}</section>`;
+  $('#bBack').onclick=home;
+  wire(q,(ok)=>{ if(ok){ run.score++; run.streak++; run.best=Math.max(run.best,run.streak); sfx.ok(); } else { run.streak=0; sfx.bad(); miss(q); }
+    setTimeout(()=>{ if(run.q===q&&$('#clock')) nextArena(); },ok?280:1100); },true);
+}
+function endArena(){
+  stopTimer(); const speed=run.mode==='speed', secs=Math.floor((Date.now()-run.t0)/1000); let record=false;
+  if(speed){ if(run.score>rec.speed){ rec.speed=run.score; record=true; } }
+  else if(run.score>rec.chal||(run.score===rec.chal&&(!rec.chalTime||secs<rec.chalTime))){ rec.chal=run.score; rec.chalTime=secs; record=true; }
+  store.set('rec',rec); chrome();
+  const m=speed?medal(run.score):(run.score>=19?'🥇':run.score>=16?'🥈':run.score>=12?'🥉':'');
+  $('#view').innerHTML=`<section class="stage end"><div class="big">${m||'💪'}</div><h2>${speed?run.score+' '+L('correct in 60 seconds','إجابة صحيحة في 60 ثانية'):run.score+' / 20 · '+secs+' s'}</h2>
+    <p>${record?L('New record! 🎉','رقم قياسي جديد! 🎉'):L('Your best','أفضل نتيجة')+': '+(speed?rec.speed:rec.chal+' / 20 · '+rec.chalTime+' s')}</p>
+    <p>${speed?L('Longest run without a mistake','أطول سلسلة بدون خطأ')+': 🔥 '+run.best+' · 🥉 7 · 🥈 12 · 🥇 18':'🥉 12 · 🥈 16 · 🥇 19'}</p>
+    <div class="row"><button class="ghost" id="bHome">${L('Home','الرئيسية')}</button><button class="go" id="bAgain">🔁 ${L('Beat my record','اكسري الرقم القياسي')}</button></div></section>`;
+  $('#bHome').onclick=home; $('#bAgain').onclick=()=>arena(run.mode);
+  if(m){ sfx.win(); confetti(); }
+}
+function parents(){
+  stopTimer(); chrome();
+  const ms=Object.entries(misses).sort((a,b)=>b[1]-a[1]).slice(0,16);
+  $('#view').innerHTML=`<section class="stage par ltr" dir="ltr"><div class="top"><button class="back" id="bBack">← Home</button><h2 style="margin:0">For Mum & Dad</h2></div>
+   <p>${MODE==='exam'?'Maths Mid-Term (Term 2) is on <b>Sunday 27 December, 6th period</b>. The four boxes follow the school revision sheet.':'Training for the maths competition on everything from this term: accuracy first, then speed.'}</p>
+   ${MODE==='champ'?'':`<h2>Exam boxes</h2>
+   <div class="tablewrap"><table><tr><th>Box</th><th>Exam topic</th><th>Stars</th></tr>
+    ${EXAM.map(i=>`<tr><td>${i.icon} ${i.name}</td><td>${i.sub}</td><td class="n">${starHTML(stars[i.id]||0)}</td></tr>`).join('')}
+    <tr><td>📝 Big Test</td><td>All four topics</td><td class="n">${starHTML(stars.test||0)}</td></tr></table></div>`}
+   ${MODE==='exam'?'':`<h2>Competition training</h2>
+   <div class="tablewrap"><table><tr><th>Activity</th><th>What it trains</th><th>Result</th></tr>
+    <tr><td>⏱️ Speed Round</td><td>Fast answers, 60 seconds, all topics</td><td class="n">Best ${rec.speed} ${medal(rec.speed)}</td></tr>
+    <tr><td>🥇 Champion Challenge</td><td>20 questions, accuracy first, then time</td><td class="n">${rec.chal} / 20${rec.chalTime?' · '+rec.chalTime+' s':''}</td></tr>
+    ${TRAIN.map(i=>`<tr><td>${i.icon} ${i.name}</td><td>${i.sub}</td><td class="n">${starHTML(stars[i.id]||0)}</td></tr>`).join('')}</table></div>`}
+   <h2>Questions to practise again</h2>
+   ${ms.length?`<div class="tablewrap"><table><tr><th>Slipped on</th><th>Times</th></tr>${ms.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('')}</table></div>`:'<p>No mistakes saved yet.</p>'}
+   <h2>${MODE==='exam'?'Tips':'How champions train'}</h2>
+   <ul><li><b>Accuracy before speed.</b> First 3 stars in every box, then the Speed Round.</li>
+   <li><b>Know by heart:</b> doubles to 10 + 10, the pairs that make 10 (1 and 9, 2 and 8, 3 and 7, 4 and 6, 5 and 5), and counting by 2 to 20.</li>
+   <li><b>Never count from 1.</b> Bigger number in the head, then hop on.</li>
+   <li><b>Short and often:</b> two Speed Rounds in the morning and two in the evening beat one long session.</li>
+   <li>In the exam she <b>writes</b> the numbers, so do the paper tests with a pencil. Watch reversed digits (12 and 21, 13 and 31).</li></ul>
+   <div class="row"><button class="ghost" id="bReset">Clear stars, records and mistakes</button></div></section>`;
+  $('#bBack').onclick=home;
+  let armed=false; $('#bReset').onclick=e=>{ if(!armed){armed=true;e.target.textContent='Tap again to clear';return;} for(const k in stars)delete stars[k]; for(const k in misses)delete misses[k]; rec.speed=0;rec.chal=0;rec.chalTime=0; store.set('stars',stars);store.set('misses',misses);store.set('rec',rec); toast('Cleared'); parents(); };
+}
+$('#bVoice').onclick=()=>{voiceOn=!voiceOn;store.set('voice',voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();chrome();};
+$('#bLang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('lang',lang);home();};
+home();
+</script>
+</body>
+</html>
