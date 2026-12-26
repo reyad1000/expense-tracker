@@ -146,6 +146,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;fl
 .slots3 span{width:84px;height:70px;border-bottom:6px solid var(--ink);font-family:var(--display);font-size:2.4rem;text-align:center;line-height:66px}
 .isle.arena{flex-direction:row;align-items:center;gap:14px;background:#fff8dd;border-top-color:var(--tape)}
 .scoreline{display:flex;justify-content:space-between;font-family:var(--display);font-size:1.2rem;margin-bottom:6px}
+.pdfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pdf{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;border:3px dashed var(--kraft)}
+.pdf span{grid-row:1/3;font-size:2rem}
+.pdf b{font-family:var(--display);font-size:1.15rem}
+.pdf small{color:var(--muted)}
+.pdfbtn{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
+.pdfbtn a{flex:1;text-align:center;text-decoration:none;font-weight:800;border-radius:999px;padding:10px 8px;background:var(--leaf);color:#fff;box-shadow:0 4px 0 var(--leaf-d);min-height:44px}
+.pdfbtn a.alt{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+.pdfbtn a:active{transform:translateY(3px)}
 </style>
 </head>
 <body>
@@ -299,6 +308,7 @@ const TRAIN=[
  {id:'pics',icon:'🎲',c:'var(--plum)',name:'Dominoes and Stories',nameAr:'الدومينو والمسائل',sub:'Count the dots, number stories',make:mix(gDomino,gStory),n:8},
 ];
 const ALL=[...EXAM,...TRAIN];
+const PDF='https://reyad1000.github.io/expense-tracker/mira/';
 const anyQ=()=>one([()=>gTrain(50),gTwos,gAdd,gAdd,gSub,gSub,()=>gBond(4,10),()=>gDouble(10),()=>gCountOn(3),()=>gCountOn(6),()=>gMoreLess(true),gBigger,gDomino])();
 const stars=store.get('stars',{}), misses=store.get('misses',{}), rec=store.get('rec',{speed:0,chal:0,chalTime:0});
 const starsFor=(sc,n)=>sc>=n-1?3:sc>=Math.ceil(n*.6)?2:sc>0?1:0;
@@ -329,7 +339,12 @@ function home(){
    <section class="grid">
      <button class="isle arena" data-id="speed"><span class="big">⏱️</span><span><h3>${L('Speed Round','جولة السرعة')}</h3><small>${L('60 seconds. How many can you get?','60 ثانية. كم سؤالاً تحلّين؟')}</small><span class="st" style="display:block"><bdi>${L('Best','الأفضل')}: ${rec.speed} ${medal(rec.speed)}</bdi></span></span></button>
      <button class="isle arena" data-id="chal"><span class="big">🥇</span><span><h3>${L('Champion Challenge','تحدي البطلة')}</h3><small>${L('20 questions from the whole term, no help','20 سؤالاً من كل الفصل بدون مساعدة')}</small><span class="st" style="display:block"><bdi>${L('Best','الأفضل')}: ${rec.chal} / 20${rec.chalTime?' · '+rec.chalTime+' s':''}</bdi></span></span></button>
-     ${TRAIN.map(card).join('')}</section>`}
+     ${TRAIN.map(card).join('')}</section>
+   <h2 class="sec">🖨️ ${L('Sheets to print','أوراق للطباعة')}</h2>
+   <section class="pdfs ltr">
+     ${[['📄','Practice Test 1','Maths mid-term','math-practice-test-1.pdf','Mira Maths Practice Test 1.pdf'],['📄','Practice Test 2','Maths mid-term','math-practice-test-2.pdf','Mira Maths Practice Test 2.pdf'],['🏆','Champion Sprints','3 sprint sheets','math-champion-sprints.pdf','Mira Maths Champion Sprints.pdf']].map(f=>`<div class="pdf"><span>${f[0]}</span><b>${f[1]}</b><small>${f[2]} · PDF</small>
+       <div class="pdfbtn"><a href="${PDF}${f[3]}" download="${f[4]}">⬇ ${L('Download','تنزيل')}</a><a class="alt" href="${PDF}${f[3]}" target="_blank" rel="noopener">👁 ${L('Open','فتح')}</a></div></div>`).join('')}
+   </section>`}
    <div class="foot"><button class="link" id="bPar">👨‍👩‍👧 ${L('For Mum & Dad','لماما وبابا')}</button></div>`;
   document.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{ sfx.tap(); const id=b.dataset.id;
     if(id==='test') return start({id:'test',n:12,make:null});
