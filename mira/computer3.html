@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Animation Studio">
+<meta name="theme-color" content="#f1ecff">
+<title>Mira's Animation Studio</title>
+<meta name="claude:search" content="A Grade 1 computing revision game about making a stop motion animation. The child matches the jobs in an animation team, puts the steps for using a seesaw in order, matches city, park and sea backgrounds, and picks the best materials for making models, then takes a mixed big test. It has big tiles, read-aloud questions, stars, an Arabic helper and a page for parents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;700&display=swap">
+<style>
+/* Animation Studio: a film set at dusk. Soft violet ground, green for "go", spotlight yellow for stars. */
+:root{
+  --bg:#f1ecff; --kraft:#cfc3f2; --card:#ffffff; --ink:#261d4a; --muted:#6a6090;
+  --leaf:#2f9e5b; --leaf-d:#1f7a43; --tape:#ffcf40; --sky:#3d9be0; --berry:#e2557a; --plum:#8a5fd0;
+  --ok:#2f9e5b; --bad:#d9483b; --shadow:0 6px 0 rgba(59,47,30,.16);
+  --display:'Fredoka','Baloo Bhaijaan 2','Comic Sans MS','Segoe UI Rounded',system-ui,sans-serif;
+  --body:'Nunito','Baloo Bhaijaan 2','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:600;
+  background-image:repeating-linear-gradient(90deg,rgba(59,47,30,.035) 0 2px,transparent 2px 9px)}
+button{font-family:inherit;font-weight:800;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:880px;margin:0 auto;padding:10px 16px 48px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.45rem;font-weight:700;color:var(--leaf-d)}
+.brand .ape{font-size:2rem;display:inline-block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);border-radius:999px;padding:9px 14px;box-shadow:var(--shadow);font-size:.95rem;min-height:44px}
+.chip.on{background:var(--tape)}
+.bank{background:var(--tape);border-radius:999px;padding:9px 14px;font-family:var(--display);font-size:1.1rem;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+
+.hero{background:var(--card);border-radius:26px;padding:18px 22px;box-shadow:var(--shadow);margin-bottom:18px;position:relative;border:3px dashed var(--kraft)}
+.hero::before,.hero::after{content:"";position:absolute;top:-12px;width:86px;height:24px;background:var(--tape);opacity:.9;transform:rotate(-4deg)}
+.hero::before{left:24px}.hero::after{right:24px;transform:rotate(5deg)}
+.hero h1{font-size:clamp(1.5rem,4.4vw,2.2rem)}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:1.05rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.isle{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);text-align:start;display:flex;flex-direction:column;gap:6px;border-top:10px solid var(--c);transition:transform .12s}
+.isle:active{transform:translateY(4px)}
+.isle .big{font-size:2.6rem;line-height:1}
+.isle h3{font-size:1.3rem}
+.isle small{color:var(--muted);font-size:.95rem}
+.isle .st{font-size:1.3rem;letter-spacing:2px;margin-top:4px}
+.isle.test{grid-column:1/-1;background:var(--leaf);color:#fff;border-top-color:var(--tape);flex-direction:row;align-items:center;gap:16px}
+.isle.test small{color:#e6f7ec}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+.link{background:var(--card);border-radius:999px;padding:12px 18px;box-shadow:var(--shadow)}
+
+.stage{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.back{background:var(--bg);border-radius:999px;padding:10px 16px;min-height:44px}
+.bar{flex:1;height:16px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:999px;transition:width .3s}
+.count{font-family:var(--display);font-variant-numeric:tabular-nums}
+.ask{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-size:clamp(1.25rem,3.8vw,1.7rem);text-align:center;margin:4px 0 12px}
+.say{background:var(--tape);border-radius:50%;width:52px;height:52px;font-size:1.5rem;flex:none;box-shadow:var(--shadow)}
+.show{background:var(--bg);border-radius:22px;padding:18px;text-align:center;margin-bottom:16px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.pic{font-size:clamp(3rem,11vw,4.6rem);line-height:1.1}
+.word{font-family:var(--display);font-size:clamp(2rem,7.5vw,3.2rem);font-weight:700;letter-spacing:1px}
+.word mark{background:var(--tape);border-radius:8px;padding:0 4px;color:inherit}
+.sent{font-family:var(--display);font-size:clamp(1.4rem,5vw,2.2rem)}
+.sent b{color:var(--berry);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.gap{display:inline-block;min-width:2.2em;border-bottom:5px solid var(--ink);margin:0 .15em;color:var(--leaf-d)}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:520px){.opts.three{grid-template-columns:1fr}}
+.opt{background:#fff;border:4px solid var(--kraft);border-radius:22px;padding:14px 10px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:var(--shadow);font-family:var(--display);font-size:clamp(1.5rem,5vw,2.2rem);transition:transform .1s}
+.opt:active{transform:translateY(4px)}
+.opt .e{font-size:clamp(1.8rem,6.5vw,2.8rem);line-height:1.15;word-break:break-all}
+.opt small{font-family:var(--body);font-size:1rem;color:var(--muted)}
+.opt.txt{font-size:clamp(1.15rem,3.8vw,1.5rem);text-align:center}
+.opt.good{border-color:var(--ok);background:#e3f6ea;animation:pop .35s}
+.opt.wrong{border-color:var(--bad);background:#fde7e4;animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes pop{50%{transform:scale(1.07)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.why{margin-top:16px;border-radius:20px;padding:14px 16px;font-size:1.15rem;display:none;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.why.show{display:flex}
+.why.ok{background:#e3f6ea}.why.no{background:#fde7e4}
+.why p{margin:0;flex:1;min-width:200px}
+.go{background:var(--leaf);color:#fff;border-radius:999px;padding:14px 26px;font-size:1.2rem;box-shadow:0 6px 0 var(--leaf-d);min-height:52px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--leaf-d)}
+
+.learn h2{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:8px}
+.rule{background:var(--bg);border-radius:20px;padding:14px 18px;margin:10px 0;font-size:1.2rem;border-inline-start:8px solid var(--c,var(--leaf))}
+.rule b{font-family:var(--display);font-size:1.3rem}
+.ex{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ex span{background:#fff;border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:1.15rem}
+.center{text-align:center;margin-top:16px}
+.end{text-align:center}
+.end .big{font-size:4rem}
+.end .stars{font-size:3rem;letter-spacing:6px;margin:8px 0}
+.end p{font-size:1.2rem;color:var(--muted)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ghost{background:var(--bg);border-radius:999px;padding:14px 22px;font-size:1.1rem;min-height:52px}
+
+.par h2{margin:18px 0 8px;font-size:1.3rem}
+.par table{width:100%;border-collapse:collapse;font-size:1rem}
+.par th,.par td{text-align:start;padding:8px 10px;border-bottom:2px solid var(--bg);vertical-align:top}
+.par td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.par ul{margin:6px 0;padding-inline-start:22px;line-height:1.55}
+.tablewrap{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;transition:transform .25s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+[dir=rtl] .ask,[dir=rtl] .hero,[dir=rtl] .learn{font-family:'Baloo Bhaijaan 2',var(--display)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.pagetag{display:inline-block;background:var(--bg);border-radius:999px;padding:4px 12px;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+.arline{font-family:'Baloo Bhaijaan 2',var(--body);font-size:1.2rem;color:var(--muted);margin-top:4px}
+.sent.small{font-size:clamp(1.15rem,3.8vw,1.6rem);line-height:1.35}
+.opts.one{grid-template-columns:1fr}
+.opts.one .opt{min-height:70px;font-size:clamp(1.1rem,3.6vw,1.4rem)}
+.bgpic{font-size:clamp(4rem,14vw,6rem)}
+.stepcard{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:10px 14px;margin:8px 0;font-size:1.15rem;text-align:start}
+.show .stepcard{background:#fff;width:100%}
+.stepcard b,.step b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sky);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:1.2rem}
+.stepcard.next b{background:var(--berry)}
+.steps{display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:12px;background:#fff;border:4px solid var(--kraft);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);font-size:clamp(1.05rem,3.4vw,1.3rem);text-align:start;min-height:62px}
+.step b{background:var(--kraft);color:var(--ink)}
+.step.good{border-color:var(--ok);background:#e3f6ea}.step.good b{background:var(--ok);color:#fff}
+.step.wrong{border-color:var(--bad);animation:shake .35s}
+.opt.picked{border-color:var(--sky);background:#e4f1ff;box-shadow:0 0 0 4px var(--sky)}
+.opt.pickable small{font-size:1.05rem;color:var(--ink)}
+.ex.big span{font-size:1.5rem;padding:12px 16px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="ape">🎬</span><span id="brand">Mira's Animation Studio</span></div>
+    <div class="tools">
+      <span class="bank" id="bank">⭐ 0</span>
+      <button class="chip" id="bVoice">🔊 Voice</button>
+      <button class="chip" id="bLang">عربي</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<canvas id="confetti"></canvas>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem('mira_studio_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('mira_studio_'+k,JSON.stringify(v));}catch(e){}}
+};
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- language ---------- */
+let lang=store.get('lang','en');
+const L=(en,ar)=>lang==='ar'?ar:en;
+
+/* ---------- sound + voice ---------- */
+let actx;
+function tone(f,d,type='sine',vol=.14,when=0){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=actx.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.05);}catch(e){}}
+const sfx={ok(){tone(660,.12);tone(880,.16,'sine',.14,.1);},bad(){tone(220,.25,'square',.06);},tap(){tone(520,.06,'triangle',.08);},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'sine',.14,i*.12));}};
+let voiceOn=store.get('voice',true),chosen=null;
+function pickVoice(){
+  const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  const en=vs.filter(v=>/^en/i.test(v.lang));
+  const prefer=['Samantha','Karen','Moira','Google UK English Female','Google US English','Microsoft Libby','Microsoft Sonia','Microsoft Aria','Microsoft Zira'];
+  chosen=en.find(v=>prefer.some(p=>v.name.includes(p)))||en.find(v=>/female/i.test(v.name))||en[0]||null;
+}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,force){
+  if(!window.speechSynthesis||(!voiceOn&&!force))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(chosen)u.voice=chosen;u.lang=(chosen&&chosen.lang)||'en-GB';u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u);}catch(e){}
+}
+function confetti(){
+  const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#2f9e5b','#ffcf40','#3d9be0','#e2557a','#8a5fd0','#d9bf94'];
+  const ps=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,r:6+Math.random()*7,c:cols[Math.random()*cols.length|0],v:2+Math.random()*3,a:Math.random()*6.28,s:Math.random()*.2-.1}));
+  let t=0;const id=setInterval(()=>{x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=p.s;p.x+=Math.sin(p.a)*1.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore();});if(++t>150){clearInterval(id);x.clearRect(0,0,c.width,c.height);}},16);
+}
+
+const SEESAW='<svg viewBox="0 0 120 70" width="1.6em" height="0.95em" style="vertical-align:middle" aria-hidden="true"><path d="M10 50 L110 22" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M60 36 L44 64 H76 Z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><circle cx="20" cy="34" r="9" fill="#ef5d7a"/><circle cx="100" cy="10" r="9" fill="#3d8fe0"/></svg>';
+/* ---------- content: Computer mid-term (Term 2, Monday 28 Dec) · Inspire Computing Year 1 Workbook, Unit 3 My animation project ---------- */
+/* Workbook pages 61, 65, 67 and 70. Answers follow the page itself and Pearson's answer key (Unit 3 Lessons 3, 5, 6, 7). */
+const JOBS=[
+ {n:'director',e:'🎬',d:'This person is the leader of the team. They make sure that everyone knows what to do.',s:'the leader of the team',ar:'المخرج: قائد الفريق'},
+ {n:'camera person',e:'📷',d:'This person controls the camera. They know how to use the device very well.',s:'controls the camera',ar:'المصوّر: يتحكم في الكاميرا'},
+ {n:'animator',e:'🧸',d:'This person moves the props and the models to make the stop motion animation.',s:'moves the props and the models',ar:'محرّك الرسوم: يحرّك النماذج'},
+ {n:'props manager',e:'🎭',d:'This person looks after the props, models and costumes.',s:'looks after the props, models and costumes',ar:'مسؤول الأدوات: يعتني بالأدوات والنماذج والملابس'},
+];
+const STEPS=['Walk to the seesaw.','Sit on one end of the seesaw.','Another person sits at the other end.','Push up from the ground.','The other person pushes up from the ground.','Get off when your seat is low to the ground.'];
+const BG=[{n:'city',e:'🏙️',why:'Tall buildings: this is the city.',ar:'مدينة'},{n:'park',e:'🏞️',why:'Trees, grass and a lake: this is the park.',ar:'حديقة'},{n:'sea',e:'🌊⛵',why:'Water and boats: this is the sea.',ar:'بحر'}];
+const BGQ=[['A story about a fish and a boat. Which background?','sea'],['A story about children playing on the grass near the trees. Which background?','park'],['A story about cars and tall buildings. Which background?','city']];
+const MAT=[
+ {n:'pipe cleaners',e:'〰️',ok:true,why:'Pipe cleaners are bendy. They are good for making models.'},
+ {n:'modelling clay',e:'🟤',ok:true,why:'Modelling clay is soft and bendy. It is good for making models.'},
+ {n:'cardboard',e:'📦',ok:true,why:'Cardboard is easy to cut and fold. It is good for making models.'},
+ {n:'glass',e:'🍾',ok:false,why:'Glass is hard and it can break. It is not good for making models.'},
+ {n:'wood',e:'🪵',ok:false,why:'Wood is hard. You cannot bend it. It is not good for making models.'},
+ {n:'metal',e:'🔩',ok:false,why:'Metal is hard. You cannot bend it easily. It is not good for making models.'},
+];
+const bag={}; function draw(name,list){ if(!bag[name]||!bag[name].length) bag[name]=shuffle(list); return bag[name].pop(); }
+
+/* ---------- question builders ---------- */
+function qJobFromText(j){ const o=shuffle(JOBS);
+  return {kind:'mc',page:'Page 61',ask:'Who is this?',html:`<div class="sent small">${esc(j.d)}</div>`,say:j.d+' Who is this?',ar:'',opts:o.map(x=>({e:x.e,t:x.n})),answer:o.indexOf(j),
+    why:`The ${j.n}: ${j.d}`,key:`Page 61: ${j.s} → ${j.n}`}; }
+function qTextFromJob(j){ const o=shuffle([j,...shuffle(JOBS.filter(x=>x!==j)).slice(0,2)]);
+  return {kind:'mc',page:'Page 61',ask:'What does this person do?',html:`<div class="pic">${j.e}</div><div class="word">${j.n}</div>`,say:`What does the ${j.n} do?`,ar:j.ar.split(':')[0],opts:o.map(x=>({t:x.s})),cls:'one',answer:o.indexOf(j),
+    why:`The ${j.n}: ${j.d}`,key:`Page 61: ${j.n} → ${j.s}`}; }
+const qSteps=()=>({kind:'steps',page:'Page 65',ask:'Using a seesaw. Tap the steps in order, from 1 to 6.',html:'<div class="pic">'+SEESAW+'</div>',say:'Using a seesaw. Tap the steps in the correct order.',ar:'رتّبي خطوات استعمال الأرجوحة من 1 إلى 6',steps:STEPS,
+  why:'1 Walk to the seesaw. 2 Sit on one end. 3 Another person sits at the other end. 4 Push up. 5 The other person pushes up. 6 Get off when your seat is low.',key:'Page 65: seesaw steps in order'});
+function qStepNext(){ const i=R(0,4), o=shuffle([STEPS[i+1],...shuffle(STEPS.filter((_,k)=>k!==i&&k!==i+1)).slice(0,2)]);
+  return {kind:'mc',page:'Page 65',ask:'What is the next step?',html:`<div class="stepcard"><b>${i+1}</b> ${esc(STEPS[i])}</div><div class="stepcard next"><b>${i+2}</b> ?</div>`,say:`Step ${i+1}. ${STEPS[i]} What is the next step?`,ar:'ما الخطوة التالية؟',
+    opts:o.map(t=>({t})),cls:'one',answer:o.indexOf(STEPS[i+1]),why:`Step ${i+1}: ${STEPS[i]} Step ${i+2}: ${STEPS[i+1]}`,key:`Page 65: after "${STEPS[i]}" → "${STEPS[i+1]}"`}; }
+function qStepNum(){ const i=R(0,5), o=[1,2,3,4,5,6];
+  return {kind:'mc',page:'Page 65',ask:'Which number is this step?',html:`<div class="sent">${esc(STEPS[i])}</div>`,say:STEPS[i]+' Which number is this step?',ar:'ما رقم هذه الخطوة؟',opts:o.map(n=>({t:String(n)})),cls:'three',answer:i,
+    why:`"${STEPS[i]}" is step ${i+1}.`,key:`Page 65: "${STEPS[i]}" → step ${i+1}`}; }
+function qBg(b){ const o=shuffle(BG);
+  return {kind:'mc',page:'Page 67',ask:'Which setting is this background?',html:`<div class="pic bgpic">${b.e}</div>`,say:'Which setting is this background?',ar:'',opts:o.map(x=>({t:x.n})),cls:'three',answer:o.indexOf(b),why:b.why,key:`Page 67: ${b.e} → ${b.n}`}; }
+function qBgWord(b){ const o=shuffle(BG);
+  return {kind:'mc',page:'Page 67',ask:'Find the background',html:`<div class="word">${b.n}</div>`,say:`Find the background for the ${b.n}.`,ar:b.ar,opts:o.map(x=>({e:x.e})),cls:'three',answer:o.indexOf(b),why:b.why,key:`Page 67: ${b.n} → ${b.e}`}; }
+function qBgStory(s){ const o=shuffle(BG), b=BG.find(x=>x.n===s[1]);
+  return {kind:'mc',page:'Page 67',ask:'Choose the background',html:`<div class="sent small">${esc(s[0])}</div>`,say:s[0],ar:'',opts:o.map(x=>({e:x.e,t:x.n})),cls:'three',answer:o.indexOf(b),why:`The ${b.n} background fits this story.`,key:`Page 67: story → ${b.n}`}; }
+function qMat(m){ return {kind:'mc',page:'Page 70',ask:'Is it good for making models?',html:`<div class="pic">${m.e}</div><div class="word">${m.n}</div>`,say:`${m.n}. Is it good for making models?`,ar:'هل هي مادة جيدة لصنع النماذج؟',
+  opts:[{e:'✅',t:'Yes'},{e:'❌',t:'No'}],answer:m.ok?0:1,why:m.why,key:`Page 70: ${m.n} → ${m.ok?'good for models':'not good for models'}`}; }
+const qMatAll=()=>({kind:'multi',page:'Page 70',ask:'Tap ALL the best materials for making models, then press Done.',html:'',say:'Tap all the best materials for making models. Then press done.',ar:'المسي كل المواد الجيدة لصنع النماذج',items:shuffle(MAT),
+  why:'The best materials are pipe cleaners, modelling clay and cardboard. Animators use bendy materials.',key:'Page 70: best materials → pipe cleaners, modelling clay, cardboard'});
+const qBendy=()=>({kind:'mc',page:'Page 70',ask:'Finish the sentence',html:`<div class="sent">When animators make models, they use <span class="gap">?</span> materials.</div>`,say:'When animators make models, they use which materials?',ar:'',
+  opts:shuffle([{t:'bendy',ok:1},{t:'hard',ok:0}]),get answer(){return this.opts.findIndex(o=>o.ok);},fill:'bendy',why:'Animators use bendy materials. This makes it easier to move the models into different shapes.',key:'Page 70: animators use bendy materials'});
+
+/* ---------- boxes ---------- */
+const ISLES=[
+ {id:'jobs',icon:'🎬',c:'var(--berry)',name:'The Animation Team',nameAr:'فريق الرسوم المتحركة',sub:'Page 61 · match the jobs',
+  build:()=>[...shuffle(JOBS).map(qJobFromText),...shuffle(JOBS).map(qTextFromJob)],
+  learn:()=>`<h2>🎬 The animation team</h2>${JOBS.map(j=>`<div class="rule" style="--c:var(--berry)">${j.e} <b>${j.n}</b><br>${esc(j.d)}${lang==='ar'?`<div class="arline" dir="rtl">${j.ar}</div>`:''}</div>`).join('')}`,
+  read:JOBS.map(j=>`The ${j.n}. ${j.d}`).join(' ')},
+ {id:'steps',icon:SEESAW,c:'var(--sky)',name:'Seesaw Steps',nameAr:'خطوات الأرجوحة',sub:'Page 65 · put the steps in order',
+  build:()=>[qSteps(),qStepNext(),qStepNum(),qStepNext(),qStepNum(),qSteps()],
+  learn:()=>`<h2>Using a seesaw: the steps in order</h2><div class="rule" style="--c:var(--sky)">A <b>storyboard</b> shows the steps of a story in the correct order.</div>${STEPS.map((s,i)=>`<div class="stepcard"><b>${i+1}</b> ${esc(s)}</div>`).join('')}`,
+  read:STEPS.map((s,i)=>`Step ${i+1}. ${s}`).join(' ')},
+ {id:'bg',icon:'🏙️',c:'var(--leaf)',name:'Backgrounds',nameAr:'الخلفيات',sub:'Page 67 · match the backgrounds',
+  build:()=>[...shuffle(BG).map(qBg),...shuffle(BG).map(qBgWord),...shuffle(BGQ).map(qBgStory)],
+  learn:()=>`<h2>🏙️ Making a background</h2><div class="rule" style="--c:var(--leaf)">The <b>background</b> shows where the story happens. This place is called the <b>setting</b>.</div>
+   <div class="ex big">${BG.map(b=>`<span>${b.e} ${b.n}</span>`).join('')}</div>${BG.map(b=>`<div class="rule">${b.e} ${b.why}</div>`).join('')}`,
+  read:'The background shows where the story happens. Tall buildings: this is the city. Trees, grass and a lake: this is the park. Water and boats: this is the sea.'},
+ {id:'mat',icon:'🧶',c:'var(--plum)',name:'Model Materials',nameAr:'مواد صنع النماذج',sub:'Page 70 · circle the best materials',
+  build:()=>[qMatAll(),...shuffle(MAT).map(qMat),qBendy(),qMatAll()],
+  learn:()=>`<h2>🧶 The best materials for models</h2><div class="rule" style="--c:var(--plum)">When animators make models, they use <b>bendy</b> materials. This makes it easier to move the models into different shapes.</div>
+   <div class="rule" style="--c:var(--ok)">✅ Good: ${MAT.filter(m=>m.ok).map(m=>`${m.e} <b>${m.n}</b>`).join(' · ')}</div>
+   <div class="rule" style="--c:var(--bad)">❌ Not good: ${MAT.filter(m=>!m.ok).map(m=>`${m.e} <b>${m.n}</b>`).join(' · ')}</div>`,
+  read:'When animators make models, they use bendy materials. Good: pipe cleaners, modelling clay and cardboard. Not good: glass, wood and metal.'},
+];
+const TEST={id:'test',build(){ const j=shuffle(JOBS), b=shuffle(BG), m=shuffle(MAT);
+  return shuffle([qJobFromText(j[0]),qJobFromText(j[1]),qTextFromJob(j[2]),qTextFromJob(j[3]),qSteps(),qStepNext(),qStepNum(),qBg(b[0]),qBgWord(b[1]),qBg(b[2]),qMatAll(),qMat(m[0]),qMat(m[1]),qBendy()]); }};
+const stars=store.get('stars',{}), misses=store.get('misses',{});
+const starsFor=(sc,n)=>sc>=n-1?3:sc>=Math.ceil(n*.6)?2:sc>0?1:0;
+const starHTML=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>Object.values(stars).reduce((a,b)=>a+b,0);
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+/* ---------- screens ---------- */
+function chrome(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  $('#brand').textContent=L("Mira's Animation Studio",'استوديو ميرا للرسوم المتحركة');
+  $('#bank').textContent='⭐ '+total();
+  $('#bVoice').textContent=(voiceOn?'🔊 ':'🔇 ')+L('Voice','الصوت'); $('#bVoice').classList.toggle('on',voiceOn);
+  $('#bLang').textContent=lang==='ar'?'English':'عربي';
+}
+function home(){
+  if(window.speechSynthesis) speechSynthesis.cancel(); chrome();
+  $('#view').innerHTML=`
+   <section class="hero"><h1>${L('Hello Mira! Let us get ready for the Computer exam.','مرحباً ميرا! هيا نستعد لامتحان الحاسوب')}</h1>
+     <p>${L('Play every box, collect 3 stars, then try the Big Test.','العبي كل الصناديق واجمعي 3 نجوم ثم جرّبي الامتحان الكبير')}</p></section>
+   <section class="grid">
+     ${ISLES.map(i=>`<button class="isle" style="--c:${i.c}" data-id="${i.id}"><span class="big">${i.icon}</span><h3><bdi>${L(i.name,i.nameAr)}</bdi></h3><small><bdi>${i.sub}</bdi></small><span class="st">${starHTML(stars[i.id]||0)}</span></button>`).join('')}
+     <button class="isle test" data-id="test"><span class="big">🏆</span><span><h3>${L('Big Test','الامتحان الكبير')}</h3><small>${L('14 mixed questions from the four pages','14 سؤالاً من الصفحات الأربع')}</small><span class="st" style="display:block">${starHTML(stars.test||0)}</span></span></button>
+   </section>
+   <div class="foot"><button class="link" id="bPar">👨‍👩‍👧 ${L('For Mum & Dad','لماما وبابا')}</button></div>`;
+  document.querySelectorAll('.isle').forEach(b=>b.onclick=()=>{sfx.tap(); b.dataset.id==='test'?start(TEST):learn(ISLES.find(i=>i.id===b.dataset.id));});
+  $('#bPar').onclick=parents;
+}
+function learn(isle){
+  chrome();
+  $('#view').innerHTML=`<section class="stage learn"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button></div>
+    <div class="ltr">${isle.learn()}</div>
+    <div class="row"><button class="ghost" id="bRead">🔊 ${L('Read it to me','اقرئي لي')}</button><button class="go" id="bGo">${L('Play','هيا نلعب')} ▶</button></div></section>`;
+  $('#bBack').onclick=home; $('#bRead').onclick=()=>speak(isle.read,true); $('#bGo').onclick=()=>{sfx.tap();start(isle);};
+  speak(isle.read);
+}
+let run=null;
+function start(isle){ run={isle,qs:isle.build(),i:0,score:0}; show(); }
+function show(){
+  const q=run.qs[run.i], n=run.qs.length; chrome();
+  let body;
+  if(q.kind==='steps'){ q.order=shuffle(q.steps.map((t,i)=>({t,i}))); body=`<div class="steps ltr">${q.order.map(s=>`<button class="step" data-i="${s.i}"><b>?</b><span>${esc(s.t)}</span></button>`).join('')}</div>`; }
+  else if(q.kind==='multi'){ body=`<div class="opts three ltr">${q.items.map((m,i)=>`<button class="opt pickable" data-i="${i}"><span class="e">${m.e}</span><small>${esc(m.n)}</small></button>`).join('')}</div><div class="center"><button class="go" id="bDone">✔ ${L('Done','تم')}</button></div>`; }
+  else body=`<div class="opts ltr ${q.cls||''}">${q.opts.map((o,i)=>`<button class="opt ${!o.e&&o.t.length>4?'txt':''}" data-i="${i}">${o.e?`<span class="e">${o.e}</span>`:''}${o.t?(o.e?`<small>${esc(o.t)}</small>`:esc(o.t)):''}</button>`).join('')}</div>`;
+  $('#view').innerHTML=`<section class="stage"><div class="top"><button class="back" id="bBack">← ${L('Home','الرئيسية')}</button>
+     <div class="bar"><i style="width:${run.i/n*100}%"></i></div><span class="count ltr">${run.i+1} / ${n}</span></div>
+    <div class="pagetag ltr">${q.page}</div>
+    <div class="ask"><button class="say" id="bSay" aria-label="Listen">🔊</button><span class="ltr">${esc(q.ask)}</span></div>
+    ${q.html||(lang==='ar'&&q.ar)?`<div class="show ltr">${q.html}${lang==='ar'&&q.ar?`<div class="arline" dir="rtl">${esc(q.ar)}</div>`:''}</div>`:''}
+    ${body}
+    <div class="why ltr" id="why"><p></p><button class="go" id="bNext">${L('Next','التالي')} ▶</button></div></section>`;
+  $('#bBack').onclick=home; $('#bSay').onclick=()=>speak(q.say,true);
+  $('#bNext').onclick=()=>{ run.i++; run.i<run.qs.length?show():finish(); };
+  run.done=false; run.slip=false; run.pos=0;
+  if(q.kind==='steps') document.querySelectorAll('.step').forEach(b=>b.onclick=()=>{ if(run.done||b.disabled) return;
+    if(+b.dataset.i===run.pos){ sfx.tap(); b.disabled=true; b.classList.add('good'); b.querySelector('b').textContent=run.pos+1; run.pos++; if(run.pos===q.steps.length){ run.done=true; reveal(!run.slip,q); } }
+    else { run.slip=true; sfx.bad(); b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); } });
+  else if(q.kind==='multi'){ document.querySelectorAll('.pickable').forEach(b=>b.onclick=()=>{ if(run.done) return; sfx.tap(); b.classList.toggle('picked'); });
+    $('#bDone').onclick=()=>{ if(run.done) return; run.done=true; let ok=true;
+      document.querySelectorAll('.pickable').forEach((b,i)=>{ const m=q.items[i], p=b.classList.contains('picked'); b.disabled=true; if(m.ok) b.classList.add('good'); if(p!==m.ok){ ok=false; if(p) b.classList.add('wrong'); } });
+      $('#bDone').style.display='none'; reveal(ok,q); }; }
+  else document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ if(run.done) return; run.done=true; const i=+b.dataset.i, ok=i===q.answer, bs=document.querySelectorAll('.opt');
+    bs.forEach(x=>x.disabled=true); bs[q.answer].classList.add('good'); if(!ok) b.classList.add('wrong');
+    const gap=$('.show .gap'); if(gap&&q.fill) gap.textContent=q.fill; reveal(ok,q); });
+  speak(q.say);
+}
+function reveal(ok,q){
+  if(ok){ run.score++; sfx.ok(); } else { sfx.bad(); misses[q.key]=(misses[q.key]||0)+1; store.set('misses',misses); }
+  const w=$('#why'); w.className='why ltr show '+(ok?'ok':'no'); w.querySelector('p').textContent=(ok?'✅ ':'💡 ')+q.why;
+  speak((ok?'Yes! ':'')+q.why);
+  $('#bNext').focus({preventScroll:true}); w.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function finish(){
+  const n=run.qs.length, st=starsFor(run.score,n), id=run.isle.id;
+  if(st>(stars[id]||0)){ stars[id]=st; store.set('stars',stars); }
+  chrome();
+  const msg=st===3?L('Super star! You are ready!','ممتاز! أنتِ جاهزة'):st===2?L('Well done! One more go for 3 stars?','أحسنتِ! جرّبي مرة أخرى للحصول على 3 نجوم'):L('Good try! Let us look at the answers and play again.','محاولة جيدة! لننظر إلى الأجوبة ونلعب مرة أخرى');
+  $('#view').innerHTML=`<section class="stage end"><div class="big">${st===3?'🏆':'🤖'}</div><h2>${run.score} / ${n}</h2><div class="stars">${starHTML(st)}</div><p>${msg}</p>
+    <div class="row"><button class="ghost" id="bAgain">🔁 ${L('Play again','العبي مرة أخرى')}</button><button class="go" id="bHome">${L('Home','الرئيسية')} ▶</button></div></section>`;
+  $('#bAgain').onclick=()=>start(run.isle); $('#bHome').onclick=home;
+  if(st>=2){ sfx.win(); confetti(); }
+  speak(st===3?'Super star! You are ready!':st===2?'Well done!':'Good try! Let us play again.');
+}
+function parents(){
+  chrome();
+  const ms=Object.entries(misses).sort((a,b)=>b[1]-a[1]).slice(0,14);
+  $('#view').innerHTML=`<section class="stage par ltr" dir="ltr"><div class="top"><button class="back" id="bBack">← Home</button><h2 style="margin:0">For Mum & Dad</h2></div>
+   <p>Computer Mid-Term (Term 2) is on <b>Monday 28 December, 6th period</b>: workbook pages 61, 65, 67 and 70 (Unit 3, My animation project). Every question here comes from those four pages.</p>
+   <h2>Stars so far</h2>
+   <div class="tablewrap"><table><tr><th>Box</th><th>Workbook</th><th>Stars</th></tr>
+    ${ISLES.map(i=>`<tr><td>${i.icon} ${i.name}</td><td>${i.sub}</td><td class="n">${starHTML(stars[i.id]||0)}</td></tr>`).join('')}
+    <tr><td>🏆 Big Test</td><td>All four pages</td><td class="n">${starHTML(stars.test||0)}</td></tr></table></div>
+   <h2>Questions to practise again</h2>
+   ${ms.length?`<div class="tablewrap"><table><tr><th>Slipped on</th><th>Times</th></tr>${ms.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}</td></tr>`).join('')}</table></div>`:'<p>No mistakes saved yet.</p>'}
+   <h2>Answer key</h2>
+   <ul><li><b>Page 61, match the jobs:</b> director = leader of the team · camera person = controls the camera · animator = moves the props and the models · props manager = looks after the props, models and costumes.</li>
+   <li><b>Page 65, seesaw steps:</b> the boxes from top to bottom are <b>3, 1, 6, 4, 2, 5</b>. In order: walk to the seesaw · sit on one end · another person sits at the other end · push up from the ground · the other person pushes up · get off when your seat is low.</li>
+   <li><b>Page 67, backgrounds:</b> top picture = city · middle = park · bottom = sea. Question 2 is a drawing of her own background.</li>
+   <li><b>Page 70, best materials:</b> pipe cleaners, modelling clay, cardboard (bendy and easy to shape). Not glass, wood or metal.</li></ul>
+   <h2>Tips</h2>
+   <ul><li>The job names are long. She only needs to read them: say each one with its picture (director 🎬, camera person 📷, animator 🧸, props manager 🎭).</li>
+   <li>For the seesaw, act it out with two toys and say the six steps together.</li>
+   <li>Animator and props manager are the two that get mixed up: the animator <b>moves</b> the models, the props manager <b>looks after</b> them.</li></ul>
+   <div class="row"><button class="ghost" id="bReset">Clear stars and mistakes</button></div></section>`;
+  $('#bBack').onclick=home;
+  let armed=false; $('#bReset').onclick=e=>{ if(!armed){armed=true;e.target.textContent='Tap again to clear';return;} for(const k in stars)delete stars[k]; for(const k in misses)delete misses[k]; store.set('stars',stars);store.set('misses',misses); toast('Cleared'); parents(); };
+}
+$('#bVoice').onclick=()=>{voiceOn=!voiceOn;store.set('voice',voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();chrome();};
+$('#bLang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('lang',lang);home();};
+home();
+</script>
+</body>
+</html>
